@@ -8,7 +8,7 @@ import { gateReport, watchConsole } from "./gate.ts";
  * in the first fold (the role door has moved down to the "ways in" section, after the story),
  * the phone sign and the field beside it with its states (ideal, loading, error, reduced motion), the keyboard slider, the story chapters with
  * the four bars read from the scored file, the ways in, the story navigation. No API is involved: the page is static and its field files are static
- * files, so MSW and the mock API are never called. The scroll tilt and the video block are in judge-landing-tilt.spec.ts.
+ * files, so MSW and the mock API are never called. The pinned scenes, the ways in and the video block are in judge-landing-scenes.spec.ts.
  * Every title contains "landing", so `pnpm e2e -g landing` selects them. Screenshots are written only when SB_GATE_SHOTS names a
  * directory (the design gate run), never in a normal e2e run.
  *
@@ -147,24 +147,25 @@ test("landing hero field: ideal state at rest, the caption names what it is, the
   await expect(slider).toHaveAttribute("aria-valuetext", /^14:00: hottest grid cell \d\d\.\d degrees, Abu Dhabi airport \d\d\.\d$/);
   await expect(page.locator("[data-field-caption]")).toContainText("An illustration, not the day we scored.");
   await expect(page.getByRole("button", { name: /Play the day|Pause the day/ })).toHaveCount(0);
-  // wide: the phone is the right column of the hero beside the promise, and the field has the row under both (a third column made the map a thumbnail)
-  const phone = await page.locator("[data-hero-phone]").boundingBox();
+  // wide: the promise is on the left and the live field has the frame on the right (the phone moved to the next slide: the map has the hero)
+  const copy = await page.locator("#hero [data-scene-copy]").boundingBox();
   const stage = await page.locator("[data-field-stage]").boundingBox();
-  expect(stage?.y ?? 0, "the field is under the phone").toBeGreaterThanOrEqual((phone?.y ?? 0) + (phone?.height ?? 0) - 1);
-  expect(stage?.width ?? 0, "the field has room: wider than the phone").toBeGreaterThan((phone?.width ?? 0) + 100);
+  expect(stage?.x ?? 0, "the field is beside the promise, on its end side").toBeGreaterThanOrEqual((copy?.x ?? 0) + (copy?.width ?? 0) - 1);
+  expect(stage?.width ?? 0, "the field has room, not a thumbnail").toBeGreaterThan(450);
+  expect(await page.locator("[data-day-phone]").evaluate((el) => el.closest("#hero") === null), "the phone is not in the hero").toBe(true);
   await shot(page, "ideal", WIDE);
   const report = await gateReport(page, { consoleErrors: errors, spine: true, hero: false });
   note("landing ideal 1440", report);
   expect(report.failures).toEqual([]);
 });
 
-test("landing hero field: the phone layout stacks the phone and then the field, with no overflow", async ({ page }) => {
+test("landing hero field: the phone layout stacks the promise and then the field, with no overflow", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = await open(page, PHONE);
   await drawn(page);
-  const phone = await page.locator("[data-hero-phone]").boundingBox();
+  const copy = await page.locator("#hero [data-scene-copy]").boundingBox();
   const stage = await page.locator("[data-field-stage]").boundingBox();
-  expect(stage?.y ?? 0, "the field is under the phone").toBeGreaterThanOrEqual((phone?.y ?? 0) + (phone?.height ?? 0) - 1);
+  expect(stage?.y ?? 0, "the field is under the promise").toBeGreaterThanOrEqual((copy?.y ?? 0) + (copy?.height ?? 0) - 1);
   await shot(page, "ideal", PHONE);
   const report = await gateReport(page, { consoleErrors: errors, spine: true, hero: false });
   note("landing ideal 390", report);
@@ -267,7 +268,7 @@ test("landing chapters: the story in order, the four bars equal the scored file,
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = await open(page);
   await drawn(page);
-  expect(await page.locator("[data-landing-chapters] > section").evaluateAll((els) => els.map((el) => el.id))).toEqual(["morning", "plan", "boundary", "evidence", "ways-in", "limits"]);
+  expect(await page.locator("[data-landing-deck] > section, #limits").evaluateAll((els) => els.map((el) => el.id))).toEqual(["hero", "morning", "plan", "boundary", "evidence", "checks", "ways-in", "limits"]);
   // the evidence chapter: four bars, longest first, their numbers read from the scored file by this test (never typed here)
   const policy = JSON.parse(readFileSync(path.resolve("data/eval/2026/policy_scoreboard.json"), "utf8")) as {
     leads: { lead_days: number; rows: { policy: string; missed_danger_hours: { value: number }; false_alarm_hours: { value: number } }[] }[];
@@ -450,16 +451,16 @@ async function centreOf(page: Page, selector: string, width: number): Promise<nu
   return (box.x + box.width / 2) / width;
 }
 
-test("landing in Urdu: the hero is right to left, the phone sits on the end side (the left), and the copy is on the right", async ({ page }) => {
+test("landing in Urdu: the hero is right to left, the field frame sits on the end side (the left), and the copy is on the right", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = await open(page, WIDE, "/ur");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const ran = await settledPath(page);
   if (REQUIRE_WEBGL) expect(ran, "SB_E2E_REQUIRE_WEBGL=1: the Urdu page must run the WebGL scene").toBe("webgl");
   await page.waitForTimeout(500);
-  // the copy is on the right in right-to-left and the phone (the end column of the hero) on the left half; the field has a row of its own
-  // under both and is not mirrored (a map has no direction), so the airport on it is no signal of mirroring from 1100 px
-  expect(await centreOf(page, "[data-hero-phone]", WIDE.width), `path ${ran}`).toBeLessThan(0.5);
+  // the copy is on the right in right-to-left and the frame with the field (the end column of the hero) on the left half; the field itself
+  // is not mirrored (a map has no direction), so the airport on it is no signal of mirroring from 1100 px
+  expect(await centreOf(page, "[data-hero-frame]", WIDE.width), `path ${ran}`).toBeLessThan(0.5);
   const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
   expect((h1?.x ?? 0) + (h1?.width ?? 0) / 2).toBeGreaterThan(WIDE.width / 2);
   await shotAs(page, `ur-${ran}-1440-night.png`);
@@ -470,7 +471,7 @@ test("landing in Urdu: the hero is right to left, the phone sits on the end side
   await page.goto("/en");
   await drawn(page);
   await page.waitForTimeout(500);
-  expect(await centreOf(page, "[data-hero-phone]", WIDE.width)).toBeGreaterThan(0.5);
+  expect(await centreOf(page, "[data-hero-frame]", WIDE.width)).toBeGreaterThan(0.5);
 });
 
 test("landing in Urdu on the 2D path (?static) and at tablet width", async ({ page }) => {
@@ -478,7 +479,7 @@ test("landing in Urdu on the 2D path (?static) and at tablet width", async ({ pa
   await open(page, WIDE, "/ur?static");
   await drawn(page);
   await expect(page.locator("[data-field-stage][data-field-path]")).toHaveAttribute("data-field-path", "2d");
-  expect(await centreOf(page, "[data-hero-phone]", WIDE.width)).toBeLessThan(0.5);
+  expect(await centreOf(page, "[data-hero-frame]", WIDE.width)).toBeLessThan(0.5);
   await shotAs(page, "ur-2d-1440-night.png");
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.waitForTimeout(500);
@@ -490,7 +491,7 @@ test("landing in Urdu on the 2D path (?static) and at tablet width", async ({ pa
  * The hero grows with its copy: nothing the reader needs is clipped or covered where the copy runs taller than the screen (a laptop
  * 768 px high, a tablet, Arabic-script line heights of 2.5). A clipped or covered link is still focusable, so this is measured with the
  * element under the pointer, not with the DOM: both hero actions and the slider are reachable. (The four role-door tiles moved to the ways
- * in: judge-landing-tilt.spec.ts holds them reachable at the same sizes.)
+ * in: judge-landing-scenes.spec.ts holds them reachable at the same sizes.)
  */
 for (const [url, width, height] of [
   ["/en", 900, 800],

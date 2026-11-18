@@ -195,7 +195,7 @@ test("landing contrast guard bites: an h1 shrunk to 20 px is no longer large tex
 for (const locale of ["en", "ur"] as const) {
   for (const motion of ["no-preference", "reduce"] as const) {
     for (const width of [1100, 1280, 1440] as const) {
-      test(`landing contrast: the ways in, ${locale}, ${motion === "reduce" ? "reduced motion" : "the entry effect on"}, ${String(width)} px: the demo tag and its sentence 4.5:1 at rest`, async ({ page }) => {
+      test(`landing contrast: the ways in, ${locale}, ${motion === "reduce" ? "reduced motion" : "the pinned scenes on"}, ${String(width)} px: the demo tag and its sentence 4.5:1 at rest`, async ({ page }) => {
         test.setTimeout(120_000);
         await page.emulateMedia({ reducedMotion: motion });
         await page.setViewportSize({ width, height: 1100 });
@@ -203,9 +203,10 @@ for (const locale of ["en", "ur"] as const) {
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => {
+          // at rest: the scene's top at the top of the window (with the pinned scenes on, that is the stage fully in and every tile landed)
           const el = document.querySelector("#ways-in") as HTMLElement;
           const r = el.getBoundingClientRect();
-          window.scrollTo({ top: window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2), behavior: "instant" });
+          window.scrollTo({ top: window.scrollY + r.top, behavior: "instant" });
         });
         await page.evaluate(
           () =>
@@ -217,8 +218,13 @@ for (const locale of ["en", "ur"] as const) {
               });
             }),
         );
-        // at rest: the block is flat (with the effect on) or was never animated (reduced motion)
-        expect(await page.locator("#ways-in [data-tilt]").evaluate((el) => getComputedStyle(el).transform), "the ways in is flat at rest").toBe("none");
+        // at rest: every piece has landed (with the effect on: flat and fully opaque) or was never animated (reduced motion)
+        for (const selector of ["#ways-in [data-video-embed]", "#ways-in [data-role-door] li"]) {
+          for (const state of await page.locator(selector).evaluateAll((els) => els.map((el) => ({ transform: getComputedStyle(el).transform, opacity: getComputedStyle(el).opacity })))) {
+            expect(state.opacity, `${selector} is opaque at rest`).toBe("1");
+            expect(state.transform, `${selector} is flat at rest`).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+          }
+        }
         const lines = await measureHeroContrast(page, "#ways-in");
         const names = new Set(lines.map((line) => line.name));
         for (const wanted of ["demo-tag", "door-note"]) expect(names, `no "${wanted}" measured`).toContain(wanted);

@@ -257,7 +257,7 @@ test.describe("the pinned deck (desktop)", () => {
           });
         for (const [k, [level, time]] of want.entries()) {
           await at(page, Math.round(top + k * step));
-          const opacities = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>("#morning [data-day-level]")].map((el) => [el.dataset["dayLevel"], Number(getComputedStyle(el).opacity)])));
+          const opacities = await page.evaluate((): Record<string, number> => Object.fromEntries([...document.querySelectorAll<HTMLElement>("#morning [data-day-level]")].map((el): [string, number] => [el.dataset["dayLevel"] ?? "", Number(getComputedStyle(el).opacity)])));
           for (const [name, opacity] of Object.entries(opacities)) expect(opacity, `${time}: ${name}`).toBeCloseTo(name === level ? 1 : 0, 2);
           expect(await clock()).toBe(time);
         }
@@ -384,10 +384,10 @@ test.describe("the pinned deck (desktop)", () => {
         const r = el.getBoundingClientRect();
         const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return {
-          name: `${el.tagName.toLowerCase()}:${(el.textContent ?? "").trim().slice(0, 24)}`,
+          name: `${el.tagName.toLowerCase()}:${(el.textContent || "").trim().slice(0, 24)}`,
           inside: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth,
           reachable: top !== null && (top === el || el.contains(top)),
-          top: `${top?.tagName ?? "none"}.${String(top?.className ?? "").slice(0, 50)} in ${top?.closest("[data-scene], [data-landing-foot], header")?.id ?? "?"}`,
+          top: `${top?.tagName ?? "none"}.${(top?.getAttribute("class") ?? "").slice(0, 50)} in ${top?.closest("[data-scene], [data-landing-foot], header")?.id ?? "?"}`,
           at: `y=${String(Math.round(window.scrollY))} rect=${[r.left, r.top, r.width, r.height].map(Math.round).join(",")}`,
         };
       });
@@ -416,7 +416,7 @@ test.describe("the pinned deck (desktop)", () => {
         const r = el.getBoundingClientRect();
         const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return {
-          name: `${el.tagName.toLowerCase()}:${(el.textContent ?? "").trim().slice(0, 24)}`,
+          name: `${el.tagName.toLowerCase()}:${(el.textContent || "").trim().slice(0, 24)}`,
           inside: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth,
           reachable: top !== null && (top === el || el.contains(top)),
           at: `y=${String(Math.round(window.scrollY))} rect=${[r.left, r.top, r.width, r.height].map(Math.round).join(",")} on top: ${top?.tagName ?? "none"} in ${top?.closest("[data-scene], [data-landing-foot], header")?.id ?? "?"}`,
@@ -456,10 +456,12 @@ test.describe("the pinned deck (desktop)", () => {
       // (the stylesheet's :dir(rtl) is compiled by the build to the right-to-left languages' :lang() list, so a forced right to left sets both)
       if (rtl)
         await page.evaluate(() =>
-          document.querySelectorAll("#plan, #evidence").forEach((el) => {
-            el.setAttribute("dir", "rtl");
-            el.setAttribute("lang", "ur");
-          }),
+          {
+            for (const el of document.querySelectorAll("#plan, #evidence")) {
+              el.setAttribute("dir", "rtl");
+              el.setAttribute("lang", "ur");
+            }
+          },
         );
       await at(page, Math.round((await sceneTop(page, "plan")) - SIZES[0].height * 0.6));
       return page.evaluate(() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector("#plan [data-plan-picture]") as Element).transform).m13);
