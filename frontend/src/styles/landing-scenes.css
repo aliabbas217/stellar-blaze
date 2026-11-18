@@ -72,8 +72,11 @@
     }
 
     /* ---------- the deck: tall wrappers, sticky stages ---------- */
-    [data-landing-deck] {
+    /* the timelines are declared on <main>, which holds both the deck and the foot (the foot's own timeline drives the last slide's step-back) */
+    main:has(> [data-landing-deck]) {
       timeline-scope: --scene-hero, --scene-morning, --scene-plan, --scene-boundary, --scene-evidence, --scene-checks, --scene-ways, --scene-foot;
+    }
+    [data-landing-deck] {
       gap: 0;
     }
 
@@ -359,9 +362,18 @@
         animation-range: entry 0% entry 100%;
       }
     }
+    /* The step-back ends with the slide fully covered, and then leaves the page's geometry: in the last 3 % (the next slide's top edge is already within
+       27 px of the window's top) it moves up out of the window. A covered slide that stays where it is can still be focused (Shift+Tab, or a Tab that
+       wraps round) and the browser, which only asks whether the element is inside the window, would not scroll: focus hidden under the next slide
+       (WCAG 2.4.11, measured by the keyboard test in tests/e2e/judge-landing-scenes.spec.ts). Out of the window, focus scrolls back to the slide, and
+       the step-back plays in reverse as it does. Only the pose changes (transform and filter), never what is announced. */
     @keyframes landing-recede {
-      to {
+      97% {
         transform: perspective(var(--scene-perspective)) translateY(var(--scene-recede-rise)) rotateX(var(--scene-recede-angle)) scale(var(--scene-recede-scale));
+        filter: brightness(var(--scene-recede-dim));
+      }
+      100% {
+        transform: perspective(var(--scene-perspective)) translateY(calc(var(--scene-recede-rise) - 100svh)) rotateX(var(--scene-recede-angle)) scale(var(--scene-recede-scale));
         filter: brightness(var(--scene-recede-dim));
       }
     }

@@ -68,14 +68,14 @@ describe("landing-scenes.css: the gate", () => {
     expect(styleRules.find((r) => r.selector === "[data-landing-foot]")?.body).toMatch(/margin-top: -100svh;/);
   });
 
-  it("the stage is sticky at the top, one screen, opaque, clipped (not scrolled), and sits in a deck that declares every timeline", () => {
+  it("the stage is sticky at the top, one screen, opaque, clipped (not scrolled), and sits in a <main> that declares every timeline (the foot is outside the deck and drives the last slide)", () => {
     const stage = styleRules.find((r) => r.selector === "[data-stage]");
     expect(stage?.body).toMatch(/position: sticky;/);
     expect(stage?.body).toMatch(/top: 0;/);
     expect(stage?.body).toMatch(/height: 100svh;/);
     expect(stage?.body).toMatch(/overflow: clip;/);
     expect(stage?.body).toMatch(/background: var\(--ground\);/);
-    const deck = styleRules.find((r) => r.selector === "[data-landing-deck]");
+    const deck = styleRules.find((r) => r.selector === "main:has(> [data-landing-deck])");
     for (const name of ["hero", "morning", "plan", "boundary", "evidence", "checks", "ways", "foot"]) {
       expect(deck?.body).toContain(`--scene-${name}`);
       expect(code).toMatch(new RegExp(`view-timeline: --scene-${name} block;`));
@@ -93,6 +93,8 @@ describe("landing-scenes.css: what it may do", () => {
     );
     // the filter is a brightness and nothing else
     expect(keyframeBlocks.find((k) => k.name === "landing-recede")?.text).toMatch(/filter: brightness\(var\(--scene-recede-dim\)\);/);
+    // a covered slide leaves the window (the last step of the step-back moves it up by a screen), so keyboard focus can never sit hidden under the next slide
+    expect(keyframeBlocks.find((k) => k.name === "landing-recede")?.text).toMatch(/100% \{\s*transform: perspective\(var\(--scene-perspective\)\) translateY\(calc\(var\(--scene-recede-rise\) - 100svh\)\)/);
     // `translate` is only the "Now" label's position (the same family as transform), set by the run of --min and not animated by keyframes
     expect(styleRules.filter((r) => /(^|\s)translate:/.test(r.body)).map((r) => r.selector)).toEqual(["#morning [data-day-glass] [data-waypoint]"]);
   });
