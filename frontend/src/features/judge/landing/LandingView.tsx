@@ -5,6 +5,7 @@ import { buildStory } from "@/components/provenance/proof-story";
 import { FieldLink } from "@/components/shell/FieldLink";
 import { MachineTranslationNotice } from "@/components/shell/MachineTranslationNotice";
 import { StoryNav } from "@/components/shell/StoryNav";
+import { ACTION_PRIMARY, ACTION_QUIET } from "@/components/states/actions";
 import { makeFormat } from "@/features/judge/adapters";
 import { banStateFor, SEASON_BAN } from "@/features/judge/ban";
 import type { EvalData } from "@/features/judge/data";
@@ -16,16 +17,18 @@ import { buildEvidence } from "./evidence";
 import { HeroPhone } from "./HeroPhone";
 import { Chapters } from "./LandingChapters";
 import { LandingHeader } from "./LandingHeader";
-import { RoleDoor } from "./RoleDoor";
 
 /*
- * The landing page: a story in the order of the build plan (redesign S2, A2), promise, person, product, then the evidence as the payoff.
+ * The landing page: a story in the order of the build plan (redesign S2, A2), promise, person, product, then the evidence as the payoff, and
+ * since S8 the way in (the role door and the video) AFTER the story, not before it (this supersedes ADR 0076 section 2's hero).
  *
- *   1. the hero: the promise (the h1 and its lede), the ROLE DOOR (four tiles, the way in for each kind of visitor), a phone sign built from
- *      the app's own components with demo props, and the 3D heat field beside it with its caption (D7). The field is a box of its own, not
- *      the backdrop of the page: it is drawn from the recorded forecast grid after first paint (FieldGate), the poster is the server's
- *      loading state, and the old six-line readout and the statistic that led the page are gone.
- *   2. the chapters (LandingChapters.tsx): a morning on site, tonight's plan, the boundary, last summer replayed, what this does not show yet.
+ *   1. the hero: the promise (the h1 and its lede), its one primary action (See how it works, an in-page anchor to the first chapter) and one
+ *      quiet one (Skip to the demo, an anchor to the ways in), a phone sign built from the app's own components with demo props, and the 3D
+ *      heat field beside it with its caption (D7). The field is a box of its own, not the backdrop of the page: it is drawn from the recorded
+ *      forecast grid after first paint (FieldGate), the poster is the server's loading state, and the old six-line readout and the statistic
+ *      that led the page are gone.
+ *   2. the chapters (LandingChapters.tsx): a morning on site, tonight's plan, the boundary, last summer replayed, then the ways in (WaysIn.tsx:
+ *      the video and the ROLE DOOR, four tiles, the way in for each kind of visitor), then what this does not show yet, which stays LAST.
  *   3. the foot: the story footer (Back and Next) and the machine-translation notice.
  *
  * A server component over build-time files: nothing here fetches, and every number on it is read from a committed file by the code that is
@@ -96,12 +99,15 @@ export function LandingView({ field, data, dir }: LandingViewProps) {
                 {t("title")}
               </h1>
               <p data-contrast="body" data-contrast-name="lede" className="max-w-[44ch] text-lg text-ink-2">{t("lede")}</p>
-              <RoleDoor className="mt-1" />
-              {/* The contrast check reads the pixels of every marked element's boxes: a box that holds the tag's ring reads the ring (a border, not text), so the tag and the sentence are marked separately, the tag as a label (only its glyph pixels count). */}
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
-                <span data-contrast="label" data-contrast-name="demo-tag" className="rounded-ctl px-1.5 py-0.5 text-xs font-semibold tracking-wide text-ink-2 uppercase inset-ring-[1.5px] inset-ring-edge">{t("phone.demo")}</span>
-                <span data-contrast="body" data-contrast-name="door-note" className="min-w-0 flex-1 basis-56">{t("door.note")}</span>
-              </p>
+              {/* Exactly one primary action here. Plain in-page anchors, no script and no smooth scrolling: the targets are the first chapter and the ways in (WaysIn.tsx). */}
+              <div data-hero-actions="" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <a href="#morning" className={ACTION_PRIMARY}>
+                  {t("hero.primary")}
+                </a>
+                <a href="#ways-in" className={ACTION_QUIET}>
+                  {t("hero.skip")}
+                </a>
+              </div>
             </div>
             {/*
               The phone and the field. Under 1100 px they are one block of their own (side by side from 640 px). From 1100 px the block is

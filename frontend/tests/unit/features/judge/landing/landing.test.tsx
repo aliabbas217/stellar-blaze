@@ -9,6 +9,7 @@ import { DATA_MANIFEST } from "@/features/judge/manifest.generated";
 import { parseCoast, parseField, readingAt } from "@/features/judge/landing/field-data";
 import { FieldIsland } from "@/features/judge/landing/FieldIsland";
 import { readoutText } from "@/features/judge/landing/readout-text";
+import { ACTION_PRIMARY, ACTION_QUIET } from "@/components/states/actions";
 import { LandingView } from "@/features/judge/landing/LandingView";
 import { ROLE_DOOR_DESTINATIONS } from "@/features/judge/landing/role-door-destinations";
 import { actionPlan } from "@/features/today/action-codes";
@@ -18,8 +19,8 @@ import { renderWithIntl } from "../../../../utils/intl";
 import { SAMPLE_STORY } from "../../../../utils/story";
 
 /*
- * The landing page on the REAL committed files (redesign S2): the hero's first HTML (skip link first, the h1, the role door, the phone sign), the five
- * chapters in the story's order, the evidence chapter's four bars equal to the policy file and to the submission ledger, no statistic before a
+ * The landing page on the REAL committed files (redesign S2, S8): the hero's first HTML (skip link first, the h1, its one primary action, the phone
+ * sign), the chapters in the story's order with the ways in (the role door and the video) after the evidence and the limits last, the evidence chapter's four bars equal to the policy file and to the submission ledger, no statistic before a
  * person, the plain verdicts, the jargon lint over everything the page says, the live island's keyboard and motion rules.
  */
 
@@ -72,13 +73,13 @@ describe("the landing page: the hero", () => {
     expect(first?.getAttribute("href")).toBe("/replay");
   });
 
-  it("promises first: the h1 is 'Plan tomorrow's heat tonight.', the lede says what the product does, in the order kicker, h1, lede, door", () => {
+  it("promises first: the h1 is 'Plan tomorrow's heat tonight.', the lede says what the product does, in the order kicker, h1, lede, actions", () => {
     const { container } = view();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Plan tomorrow's heat tonight.");
     const hero = container.querySelector("[data-landing-hero]") as HTMLElement;
     expect(hero).toHaveTextContent("Tested on last summer's real weather at Abu Dhabi airport");
     expect(hero).toHaveTextContent("Stellar Blaze turns a day-ahead forecast into a work-and-rest plan for each crew, and a plain warning on each worker's phone, in six languages.");
-    const order = ["[data-contrast-name=kicker]", "#landing-title", "[data-contrast-name=lede]", "[data-role-door]"].map((selector) => hero.querySelector(selector));
+    const order = ["[data-contrast-name=kicker]", "#landing-title", "[data-contrast-name=lede]", "[data-hero-actions]"].map((selector) => hero.querySelector(selector));
     for (const [i, el] of order.entries()) {
       expect(el, String(i)).not.toBeNull();
       const next = order[i + 1];
@@ -86,17 +87,37 @@ describe("the landing page: the hero", () => {
     }
   });
 
-  it("no statistic before a person: the copy and the door of the hero carry no digit, and the old hook and readout are gone", () => {
+  it("no statistic before a person: the copy and the actions of the hero carry no digit, and the old hook and readout are gone", () => {
     const { container } = view();
-    const copy = [...container.querySelectorAll("[data-contrast-name=kicker], #landing-title, [data-contrast-name=lede], [data-role-door]")].map((el) => el.textContent).join(" ");
-    // "3-minute" (the tour tile) is a length of time, not a statistic: it is the one digit the hero may carry.
-    expect(copy.replace("A 3-minute tour", "")).not.toMatch(/\d/);
+    const copy = [...container.querySelectorAll("[data-contrast-name=kicker], #landing-title, [data-contrast-name=lede], [data-hero-actions]")].map((el) => el.textContent).join(" ");
+    expect(copy).not.toMatch(/\d/);
     expect(container.querySelector("[data-hook]")).toBeNull();
     expect(container.querySelector("[data-field-readout]")).toBeNull();
     expect(container.querySelector("[data-hours-bridge]")).toBeNull();
   });
 
-  it("the role door: four equal tiles in the fixed order, each a link with its one-line promise, the first with 'No account'; the destinations come from the one constant", () => {
+  it("the hero has exactly one primary action, See how it works, an in-page anchor to the first chapter, and one quiet link, Skip to the demo, to the ways in; no door and no demo note", () => {
+    const { container } = view();
+    const hero = container.querySelector("[data-landing-hero]") as HTMLElement;
+    const actions = [...(hero.querySelector("[data-hero-actions]") as HTMLElement).querySelectorAll("a")];
+    expect(actions.map((a) => a.textContent)).toEqual(["See how it works", "Skip to the demo"]);
+    expect(actions.map((a) => a.getAttribute("href"))).toEqual(["#morning", "#ways-in"]);
+    // one primary-styled action: the signal fill is the primary tier (actions.ts LOOK_PRIMARY); the quiet link has none
+    expect(actions.filter((a) => /\bbg-signal\b/.test(a.className))).toHaveLength(1);
+    expect(actions[0]?.className).toBe(ACTION_PRIMARY);
+    expect(actions[1]?.className).toBe(ACTION_QUIET);
+    expect(hero.querySelector("[data-role-door]")).toBeNull();
+    expect(hero.textContent).not.toContain("This is a demo");
+    // the anchors land on sections that exist and have a heading
+    for (const href of ["#morning", "#ways-in"]) {
+      const target = container.querySelector(href) as HTMLElement;
+      expect(target, href).not.toBeNull();
+      expect(target.querySelector("h2"), href).not.toBeNull();
+    }
+    expect(hero.querySelectorAll("[data-tilt]")).toHaveLength(0);
+  });
+
+  it("the role door, in the ways in: four equal tiles in the fixed order, each a link with its one-line promise, the first with 'No account'; the destinations come from the one constant", () => {
     const { container } = view();
     const door = container.querySelector("[data-role-door]") as HTMLElement;
     const tiles = [...door.querySelectorAll<HTMLAnchorElement>("a")];
@@ -109,9 +130,14 @@ describe("the landing page: the hero", () => {
     expect(tiles[2]).toHaveTextContent("See which crews planned, signed and stopped.");
     expect(tiles[3]).toHaveTextContent("A 3-minute tour, then try anything.");
     for (const a of tiles) expect(a.className).toMatch(/min-h-\(--target-field\)/); // 52 px, never below the 44 px target
-    expect(door.closest("[data-landing-hero]")).not.toBeNull();
+    expect(door.closest("#ways-in")).not.toBeNull();
+    expect(door.closest("[data-landing-hero]")).toBeNull();
     expect(screen.getByRole("navigation", { name: "Who is this for?" })).toBe(door);
-    expect(container.textContent).toContain("This is a demo. The crews and people are made up. Workers never need an account.");
+    const ways = container.querySelector("#ways-in") as HTMLElement;
+    expect(ways).toHaveTextContent("This is a demo. The crews and people are made up. Workers never need an account.");
+    // the tag and the sentence keep their contrast marks (the pixel check reads them): the tag as a label, the sentence as body text
+    expect(ways.querySelector("[data-contrast-name=demo-tag]")?.getAttribute("data-contrast")).toBe("label");
+    expect(ways.querySelector("[data-contrast-name=door-note]")?.getAttribute("data-contrast")).toBe("body");
   });
 
   it("the phone sign is a picture built from the app's components with demo props: hidden from assistive tech and inert, labelled Demo, with its numbers read from the action code and the recorded forecast", () => {
@@ -147,9 +173,9 @@ describe("the landing page: the hero", () => {
 });
 
 describe("the landing page: the story", () => {
-  const ids = ["morning", "plan", "boundary", "evidence", "limits"];
+  const ids = ["morning", "plan", "boundary", "evidence", "ways-in", "limits"];
 
-  it("has the five chapters in the story's order, after the hero and before the footer, each with one h2", () => {
+  it("has the chapters in the story's order (the ways in after the evidence, the limits LAST), after the hero and before the footer, each with one h2", () => {
     const { container } = view();
     const sections = [...container.querySelectorAll("[data-landing-chapters] > section")].map((s) => s.id);
     expect(sections).toEqual(ids);
@@ -159,19 +185,53 @@ describe("the landing page: the story", () => {
       "The crew lead sees which crew heats up first.",
       "An employer asks for one worker's health record. The answer is no.",
       "Danger hours nobody was warned about.",
+      "Choose your way in",
       "What this does not show yet",
     ]);
+    // the limits are the last chapter and the story footer follows them
+    expect(sections.at(-1)).toBe("limits");
+    expect((container.querySelector("#limits") as Element).compareDocumentPosition(container.querySelector("[data-story-nav]") as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // evidence is the payoff: after the product and the boundary, never before the first person
     expect(container.querySelector("[data-landing-hero]")?.compareDocumentPosition(container.querySelector("#evidence") as Element)).toBeTruthy();
     expect(container.querySelector("[data-story-nav]")?.getAttribute("aria-label")).toBe("Story");
   });
 
-  it("the chapters are English blocks (Tier 2): lang=en dir=ltr, the hero and the door are not", () => {
+  it("the four story chapters and the limits are English blocks (Tier 2), each on its own: lang=en dir=ltr; the hero and the ways in (Tier 1) are not", () => {
     const { container } = view();
-    const chapters = container.querySelector("[data-landing-chapters]");
-    expect(chapters).toHaveAttribute("lang", "en");
-    expect(chapters).toHaveAttribute("dir", "ltr");
+    for (const id of ["morning", "plan", "boundary", "evidence", "limits"]) {
+      const section = container.querySelector(`#${id}`);
+      expect(section, id).toHaveAttribute("lang", "en");
+      expect(section, id).toHaveAttribute("dir", "ltr");
+      expect(section, id).toHaveAttribute("data-claims-english");
+    }
+    // the wrapper that holds them is not an English block any more: it holds a translated section
+    expect(container.querySelector("[data-landing-chapters]")?.hasAttribute("lang")).toBe(false);
+    const ways = container.querySelector("#ways-in") as HTMLElement;
+    expect(ways.closest("[lang='en']")).toBeNull();
+    expect(ways.hasAttribute("data-claims-english")).toBe(false);
     expect(container.querySelector("[data-landing-hero]")?.closest("[lang='en']")).toBeNull();
+  });
+
+  it("the pictures that settle on scroll are marked, the hero and the field are not, and no marked picture holds the field's canvas", () => {
+    const { container } = view();
+    const marked = [...container.querySelectorAll("[data-tilt]")];
+    expect(marked.map((el) => el.closest("section")?.id)).toEqual(["plan", "boundary", "evidence", "ways-in"]);
+    expect(marked.map((el) => ["data-plan-picture", "data-boundary-exchange", "data-evidence-bars", "data-ways-in-grid"].find((name) => el.hasAttribute(name)))).toEqual(["data-plan-picture", "data-boundary-exchange", "data-evidence-bars", "data-ways-in-grid"]);
+    for (const el of marked) expect(el.querySelector("canvas, [data-field-stage]")).toBeNull();
+    // five sections read as screens: the four chapters and the ways in (the limits are a list, not a screen)
+    expect([...container.querySelectorAll("[data-landing-story]")].map((el) => el.id)).toEqual(["morning", "plan", "boundary", "evidence", "ways-in"]);
+  });
+
+  it("the ways in: an eyebrow and the heading, the video block (no player while no video is set) and the role door, in a section after the evidence", () => {
+    const { container } = view();
+    const ways = container.querySelector("#ways-in") as HTMLElement;
+    expect(ways.querySelector("h2")).toHaveTextContent("Choose your way in");
+    expect(ways.getAttribute("aria-labelledby")).toBe("ways-in-title");
+    expect(ways.querySelector("[data-video-embed]")).not.toBeNull();
+    expect(ways.querySelector("[data-role-door]")).not.toBeNull();
+    expect(ways.querySelector("iframe, button")).toBeNull();
+    expect(ways).toHaveTextContent("Our 3-minute video arrives here on 19 November.");
+    expect((container.querySelector("#evidence") as Element).compareDocumentPosition(ways) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("tonight's plan: the crew lead's view, Stop work is one tap and never waits for sign-off, and the picture says the crews are made up", () => {
@@ -322,7 +382,7 @@ describe("the landing page: what it says", () => {
     const { container } = view();
     const hrefs = [...container.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? "");
     expect(hrefs.length).toBeGreaterThan(14);
-    const known = new Set(["/", "/replay", "/replay/day", "/replay/try", "/replay/governance", "/supervisor", "/worker", "/supervisor/enter", "/hse/enter", "/tour", "#main-content"]);
+    const known = new Set(["/", "/replay", "/replay/day", "/replay/try", "/replay/governance", "/supervisor", "/worker", "/supervisor/enter", "/hse/enter", "/tour", "#main-content", "#morning", "#ways-in"]);
     for (const href of hrefs) {
       if (href.startsWith("/replay/proof/")) continue;
       expect(known.has(href), href).toBe(true);
@@ -335,9 +395,13 @@ describe("the landing page: what it says", () => {
     const { container } = renderWithIntl(<LandingView field={field} data={data} dir="rtl" />, { locale: "ur", messages: urMessages });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(urMessages.judge.landing.title);
     expect(container.querySelector("[data-role-door] a")).toHaveTextContent(urMessages.judge.landing.door.worker.title);
+    // the ways in and the hero's actions are Tier 1: in Urdu, outside every English block
+    expect(container.querySelector("#ways-in h2")).toHaveTextContent(urMessages.judge.landing.ways.heading);
+    expect(container.querySelector("#ways-in")).toHaveTextContent(urMessages.judge.landing.video.soon);
+    expect(container.querySelector("[data-hero-actions] a")).toHaveTextContent(urMessages.judge.landing.hero.primary);
     const arabic = /[\u0600-\u06FF\u0750-\u077F]/;
     const blocks = [...container.querySelectorAll("[lang='en']")];
-    expect(blocks.length).toBeGreaterThanOrEqual(2);
+    expect(blocks.length).toBeGreaterThanOrEqual(5);
     const leaks: string[] = [];
     for (const block of blocks) {
       const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);

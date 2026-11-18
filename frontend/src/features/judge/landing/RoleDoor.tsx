@@ -7,8 +7,8 @@ import { ROLE_DOOR_DESTINATIONS, ROLE_DOOR_ORDER, type RoleId } from "./role-doo
 /*
  * The role door: four equal tiles in a fixed order ("I work on a site", "I run a crew", "I look after safety", "I am reviewing this"), each a
  * link with its one-line promise. A server component with no script. It is navigation, not sign-in: the destinations are routes
- * (role-door-destinations.ts), nothing is stored, and workers never need an account (the first tile says so). The landing hero shows it and
- * the front door (/start, slice S7) will reuse it. The tiles are cards (the control radius, the tonal fill with the 1.5 px edge ring of the secondary
+ * (role-door-destinations.ts), nothing is stored, and workers never need an account (the first tile says so). The landing shows it in its "ways in" section (after the story, slice S8) and
+ * the front door (/start, slice S7) reuses it. The tiles are cards (the control radius, the tonal fill with the 1.5 px edge ring of the secondary
  * tier) and at least 52 px tall; the title is a verb phrase in the visitor's own words, the line is what they will see.
  *
  * The pictograms of the first two tiles are the Qaylula set; the safety and reviewing tiles have no pictogram in that set yet, so they carry two plain

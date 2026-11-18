@@ -7,31 +7,34 @@ import { ACTION_PRIMARY, ACTION_SECONDARY, ACTION_STOP } from "@/components/stat
 import { MissingProvenance } from "@/components/states/MissingProvenance";
 import { policyClaim } from "@/features/judge/adapters";
 import { CLAIMS_ENGLISH } from "@/i18n/claims-english";
+import { CHAPTER, EYEBROW, HEADING, TAG } from "./chapter-classes";
 import type { Evidence } from "./evidence";
+import { WaysIn } from "./WaysIn";
 
 /*
- * The chapters of the landing story after the hero (redesign S2): a morning on site, tonight's plan, the boundary, last summer replayed, and what
- * this does not show yet. Their copy is Tier 2 (`judge.landing.story.*`, English by design, decision D2): each chapter is a `lang="en" dir="ltr"`
- * block, like the scoreboard it leads to, so a reader in Arabic or Urdu sees the page chrome, the hero and the role door in their language and the
- * argument in English, with its numbers and the sentence that says what they are. Server components with no script.
+ * The chapters of the landing story after the hero (redesign S2, S8): a morning on site, tonight's plan, the boundary, last summer replayed, the
+ * ways in (the video and the role door, WaysIn.tsx), and what this does not show yet, which stays LAST (the page's claim rule is that the limits
+ * are stated last). The copy of the five story sections is Tier 2 (`judge.landing.story.*`, English by design, decision D2): each of them is a
+ * `lang="en" dir="ltr"` block on its own, like the scoreboard it leads to, so a reader in Arabic or Urdu sees the page chrome, the hero and the
+ * ways in in their language and the argument in English, with its numbers and the sentence that says what they are. The ways in is Tier 1 and
+ * carries no such block. Server components with no script.
+ *
+ * `data-landing-story` marks a section that reads as a screen and `data-tilt` marks a picture (never text) that settles as it scrolls in:
+ * both are only hooks for src/styles/landing-tilt.css, which is the whole effect. Remove that file's import and the page is the plain stack.
  *
  * The pictures of the crew screen and of the refusal are static demo pictures (`aria-hidden`, `inert`, labelled as made up); the numbers are
  * not: the four bars and their sentences come from `evidence.ts`, which reads the scored file. The three "Where from" chips of the page are the
  * field's caption, the bars and the two checks; nothing here prints a count that is not behind one of them.
  */
 
-const CHAPTER = "grid scroll-mt-4 gap-6 min-[900px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] min-[900px]:gap-12";
-const HEADING = "font-display text-3xl leading-(--sign-leading-display) font-normal tracking-display";
-const EYEBROW = "text-sm font-semibold tracking-wide text-ink-3 uppercase";
-const TAG = "rounded-ctl px-1.5 py-0.5 text-xs font-semibold tracking-wide text-ink-2 uppercase inset-ring-[1.5px] inset-ring-edge";
-
 export function Chapters({ evidence }: { readonly evidence: Evidence | null }) {
   return (
-    <div {...CLAIMS_ENGLISH} data-claims-english="" data-landing-chapters="" className="flex flex-col gap-24">
+    <div data-landing-chapters="" className="flex flex-col gap-24">
       <Morning />
       <Plan />
       <Boundary />
       <EvidenceChapter evidence={evidence} />
+      <WaysIn />
       <Limits />
     </div>
   );
@@ -40,7 +43,7 @@ export function Chapters({ evidence }: { readonly evidence: Evidence | null }) {
 function Morning() {
   const t = useTranslations("judge.landing.story.morning");
   return (
-    <section id="morning" aria-labelledby="morning-title" className={CHAPTER}>
+    <section id="morning" aria-labelledby="morning-title" {...CLAIMS_ENGLISH} data-claims-english="" data-landing-story="" className={CHAPTER}>
       <div className="grid content-start gap-4">
         <p className={EYEBROW}>{t("eyebrow")}</p>
         <h2 id="morning-title" className={HEADING}>
@@ -63,7 +66,7 @@ const PLAN_CREWS = ["crewA", "crewC", "crewD"] as const;
 function Plan() {
   const t = useTranslations("judge.landing.story.plan");
   return (
-    <section id="plan" aria-labelledby="plan-title" className={CHAPTER}>
+    <section id="plan" aria-labelledby="plan-title" {...CLAIMS_ENGLISH} data-claims-english="" data-landing-story="" className={CHAPTER}>
       <div className="grid content-start gap-4">
         <p className={EYEBROW}>{t("eyebrow")}</p>
         <h2 id="plan-title" className={HEADING}>
@@ -76,7 +79,7 @@ function Plan() {
       </div>
       <figure className="grid min-w-0 gap-3">
         {/* A picture of the crews screen, not the screen: nothing in it can be pressed. The crews and the times are made up, and it says so. */}
-        <div aria-hidden="true" inert data-plan-picture="" className="grid gap-4 rounded-card bg-panel p-4 min-[640px]:p-5">
+        <div aria-hidden="true" inert data-plan-picture="" data-tilt="" className="grid gap-4 rounded-card bg-panel p-4 min-[640px]:p-5">
           <ul className="grid">
             {PLAN_CREWS.map((crew) => (
               <li key={crew} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-hair py-4 first:pt-0 last:border-b-0 min-[640px]:grid-cols-[10rem_minmax(0,1fr)_auto]">
@@ -111,7 +114,7 @@ function Plan() {
 function Boundary() {
   const t = useTranslations("judge.landing.story.boundary");
   return (
-    <section id="boundary" aria-labelledby="boundary-title" className={CHAPTER}>
+    <section id="boundary" aria-labelledby="boundary-title" {...CLAIMS_ENGLISH} data-claims-english="" data-landing-story="" className={CHAPTER}>
       <div className="grid content-start gap-4">
         <p className={EYEBROW}>{t("eyebrow")}</p>
         <h2 id="boundary-title" className={HEADING}>
@@ -120,7 +123,7 @@ function Boundary() {
         <p className="max-w-[46ch] text-lg text-ink-2">{t("body")}</p>
       </div>
       <div className="grid min-w-0 content-start gap-4">
-        <div className="grid gap-3" data-boundary-exchange="">
+        <div className="grid gap-3" data-boundary-exchange="" data-tilt="">
           <p className="rounded-card bg-panel px-4 py-3 text-base text-ink">
             <b className="font-semibold">{t("request")}</b> {t("requestDetail")}
           </p>
@@ -139,7 +142,7 @@ function Boundary() {
 function EvidenceChapter({ evidence }: { readonly evidence: Evidence | null }) {
   const t = useTranslations("judge.landing.story.evidence");
   return (
-    <section id="evidence" aria-labelledby="evidence-title" className={CHAPTER}>
+    <section id="evidence" aria-labelledby="evidence-title" {...CLAIMS_ENGLISH} data-claims-english="" data-landing-story="" className={CHAPTER}>
       <div className="grid content-start gap-4">
         <p className={EYEBROW}>{t("eyebrow")}</p>
         <h2 id="evidence-title" className={HEADING}>
@@ -153,7 +156,7 @@ function EvidenceChapter({ evidence }: { readonly evidence: Evidence | null }) {
         ) : (
           <>
             <p className="text-sm text-ink-2">{t("caption")}</p>
-            <ul className="grid gap-5" data-evidence-bars="">
+            <ul className="grid gap-5" data-evidence-bars="" data-tilt="">
               {evidence.bars.map((bar) => (
                 <li key={bar.id} data-policy={bar.id} data-ours={bar.ours ? "" : undefined} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 min-[640px]:grid-cols-[11rem_minmax(0,1fr)_4.5rem]">
                   <span className={`col-span-2 text-base text-ink min-[640px]:col-span-1 ${bar.ours ? "font-semibold" : ""}`}>{bar.label}</span>
@@ -208,7 +211,7 @@ export const AUDITORS_HREF = `/replay/proof/${policyClaim("P3_protect", "missed_
 function Limits() {
   const t = useTranslations("judge.landing.story.limits");
   return (
-    <section id="limits" aria-labelledby="limits-title" className="grid gap-6">
+    <section id="limits" aria-labelledby="limits-title" {...CLAIMS_ENGLISH} data-claims-english="" className="grid gap-6">
       <h2 id="limits-title" className={EYEBROW}>
         {t("eyebrow")}
       </h2>

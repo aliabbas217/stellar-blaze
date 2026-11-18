@@ -65,10 +65,15 @@ describe("the sign's language-aware leading", () => {
     const landing = readFileSync(path.join(dir, "LandingView.tsx"), "utf8");
     const chapters = readFileSync(path.join(dir, "LandingChapters.tsx"), "utf8");
     expect(landing.match(/leading-\(--sign-leading-display\)/g)?.length).toBe(1);
-    expect(chapters.match(/leading-\(--sign-leading-display\)/g)?.length).toBe(1);
-    // every chapter heading takes that one class, not a leading of its own
+    // the one shared heading class (chapter-classes.ts) carries the leading; no section writes one of its own
+    const classes = readFileSync(path.join(dir, "chapter-classes.ts"), "utf8");
+    const ways = readFileSync(path.join(dir, "WaysIn.tsx"), "utf8");
+    expect(classes.match(/leading-\(--sign-leading-display\)/g)?.length).toBe(1);
+    expect(chapters).not.toContain("leading-(--sign-leading-display)");
+    // every chapter heading takes that one class, not a leading of its own: the four story chapters and the ways in
     expect(chapters.match(/className=\{HEADING\}/g)?.length).toBe(4);
-    expect(landing + chapters).not.toContain("leading-(--sign-leading-word)");
+    expect(ways.match(/className=\{HEADING\}/g)?.length).toBe(1);
+    expect(landing + chapters + ways).not.toContain("leading-(--sign-leading-word)");
   });
 
   it("matches the line height the page itself uses for the language", () => {
