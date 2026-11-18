@@ -55,11 +55,19 @@ describe("claims blocks are English and left to right", () => {
     expect(layout).toMatch(/<ClaimsEnglish>\{children\}<\/ClaimsEnglish>/);
     const chapters = readFileSync(join(process.cwd(), "src/features/judge/landing/LandingChapters.tsx"), "utf8");
     // judge.landing.story.* is Tier 2: the four chapters and the limits are lang=en dir=ltr, one block each (the section is the block)
-    expect(chapters.match(/<section id="[a-z]+" aria-labelledby="[a-z]+-title" {...CLAIMS_ENGLISH} data-claims-english=""/g)).toHaveLength(5);
-    expect(chapters).not.toMatch(/<div {...CLAIMS_ENGLISH} data-claims-english="" data-landing-chapters=""/);
+    // the five story slides (morning, plan, boundary, evidence, checks) are <Scene> (an English block by default, Scene.tsx) and the limits is a section that says so itself: one block each
+    expect(chapters.match(/<Scene id="[a-z]+" titleId="[a-z]+-title" n=\{\d\} total=\{total\}[^>]*>/g)).toHaveLength(5);
+    expect(chapters.match(/<section id="limits" aria-labelledby="limits-title" {...CLAIMS_ENGLISH} data-claims-english=""/g)).toHaveLength(1);
+    const scene = readFileSync(join(process.cwd(), "src/features/judge/landing/Scene.tsx"), "utf8");
+    expect(scene).toMatch(/claims = true/);
+    expect(scene).toMatch(/\{\.\.\.\(claims \? \{ \.\.\.CLAIMS_ENGLISH, "data-claims-english": "" \} : \{\}\)\}/);
+    expect(chapters).not.toMatch(/data-landing-chapters/);
     // the ways in is Tier 1 (six languages): no English block anywhere in it
     const ways = readFileSync(join(process.cwd(), "src/features/judge/landing/WaysIn.tsx"), "utf8");
     expect(ways).not.toMatch(/CLAIMS_ENGLISH|ClaimsEnglish|lang="en"/);
+    expect(ways).toMatch(/<Scene id="ways-in" titleId="ways-in-title" n=\{n\} total=\{total\} claims=\{false\}/);
+    // the hero (Tier 1) is not an English block either
+    expect(readFileSync(join(process.cwd(), "src/features/judge/landing/LandingHero.tsx"), "utf8")).toMatch(/claims=\{false\}/);
   });
 
   it("the proof chip and the proof drawer (judge.proof, states.proof) are English blocks wherever they are mounted", () => {

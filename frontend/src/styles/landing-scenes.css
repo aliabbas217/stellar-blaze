@@ -1,0 +1,647 @@
+/*
+ * The landing's pinned slides (redesign S9, ADR 0089). THE WHOLE EFFECT IS THIS ONE GATED BLOCK: delete the file and its @import in globals.css
+ * and the page is exactly the plain stack (the hooks in the markup, `data-scene`, `data-stage`, `data-stage-in`, `data-scene-copy`,
+ * `data-scene-picture`, `data-fit`, `data-snap` and the `data-day-*` ones, then do nothing).
+ *
+ * What it does. The deck reads like slides: every slide is a STAGE, one screen tall, with the same skeleton (a slide header, the words on the
+ * left, a FRAME of one size on the right, and the picture centred in it, scaled to fit). A stage pins (`position: sticky`) while its picture
+ * changes with the scroll, and the next stage slides up OVER it; the slide underneath steps back in 3D and dims as it is covered.
+ *   1. the hero: the live 3D heat field fills the frame (its own code is unchanged);
+ *   2. a morning on site: a phone plays a day, with four rests (06:00, 08:40, 11:20, 14:00);
+ *   3. tonight's plan: the crew card leans in and its rows land;
+ *   4. the boundary: the request lands, then the refusal;
+ *   5. last summer replayed: the four bars grow, to their true lengths;
+ *   6. how the main checks came out;
+ *   7. the ways in: the video and the four tiles settle as the slide arrives.
+ *
+ * Why this is not scroll-jacking: the page scrolls at the native rate, no script, no listener, no library. A tall wrapper is the scroll distance,
+ * the stage inside it is sticky, the pictures are scrubbed by CSS scroll timelines. The page comes to rest on a whole slide by CSS scroll-snap
+ * (`mandatory`, with 1 px rest points: the pinned start of each slide and the morning's four rests). That snapping REVERSES the S8 ban, on
+ * purpose: the owner asked twice for slides and rejected a page that could stop half way between two. It is scoped to the landing
+ * (`:root:has([data-landing-deck])`) and sits inside the gate, so a phone, a narrow window, 200 to 400 % zoom, reduced motion and an old browser
+ * keep the plain page with no snapping. Every build animation (rows landing, bars growing, the refusal, the lean) is tied to the slide's ENTRY
+ * range, which ends exactly when the stage is pinned, so every rest is a complete picture. What stays banned: a changed scroll rate, a scroll
+ * listener, a smooth-scroll library.
+ *
+ * The geometry of a slide: the wrapper is 100svh of slide-in + the slide's own span (how long it plays pinned: 0, except the morning's three
+ * steps) + 100svh of hand-off to the next slide; every slide after the first has `margin-top: -100svh`, so the next slide's slide-in IS the
+ * previous slide's hand-off. The foot of the page (limits, story footer) is the last slide's cover. The pinned start of slide N is the top of
+ * wrapper N; a rest point is a zero-size element at that offset. The page's own header is fixed over the deck and every stage keeps clear of it.
+ *
+ * Gate. ALL of: the browser supports scroll timelines, a desktop-sized viewport (1100 x 640 and up, so 400 % zoom, about 320 CSS px wide, turns it
+ * off), a fine hovering pointer (not a touch screen) and no reduced-motion request. Outside it the page is today's layout: that fallback is the
+ * tested state. The 3D step-back needs `timeline-scope` too: without it the slide-over still works and only the step-back is missing.
+ *
+ * Properties animated: `transform` (and `translate`, the same family, for the "Now" label), `opacity`, `filter: brightness()` and the registered
+ * property `--min` (the clock). Never width, height, margin, box-shadow or text (the clock is a counter of `--min`). No `will-change`; the only
+ * `overflow` is `clip`, which does not make a scroll container. Every animation is written with its longhands: the `animation` shorthand resets
+ * `animation-timeline` and `animation-range` and would silently turn a scroll animation into a time animation (tests/unit/styles/
+ * landing-scenes.test.ts holds that). Every selector names its slide so nothing leaks onto another. The values are tokens (tokens.css).
+ */
+@media (min-width: 1100px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @property --min {
+      syntax: "<integer>";
+      inherits: true;
+      initial-value: 360;
+    }
+
+    /* ---------- rest: the page comes to rest on a whole slide (the landing only) ---------- */
+    :root:has([data-landing-deck]) {
+      scroll-snap-type: y mandatory;
+    }
+    [data-snap] {
+      display: block;
+      position: absolute;
+      inset-inline-start: 0;
+      top: calc(var(--rest) * var(--slide-step));
+      /* 1 px, not 0: Chromium does not make a snap area of a box with no size (measured: a zero-size point was ignored and a key press jumped to the
+         end of the page) */
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* the page's header stays over the deck, so the slides can pin to the very top of the window */
+    [data-landing-header] {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+    }
+
+    /* ---------- the deck: tall wrappers, sticky stages ---------- */
+    [data-landing-deck] {
+      timeline-scope: --scene-hero, --scene-morning, --scene-plan, --scene-boundary, --scene-evidence, --scene-checks, --scene-ways, --scene-foot;
+      gap: 0;
+    }
+
+    [data-scene] {
+      --span: 0px;
+      position: relative;
+      height: calc(200svh + var(--span));
+      scroll-margin-top: 0;
+    }
+
+    [data-scene] + [data-scene] {
+      margin-top: -100svh;
+    }
+
+    #hero {
+      view-timeline: --scene-hero block;
+      border-bottom: 0;
+    }
+    #morning {
+      view-timeline: --scene-morning block;
+      --span: var(--scene-span-morning);
+    }
+    #plan {
+      view-timeline: --scene-plan block;
+    }
+    #boundary {
+      view-timeline: --scene-boundary block;
+    }
+    #evidence {
+      view-timeline: --scene-evidence block;
+    }
+    #checks {
+      view-timeline: --scene-checks block;
+    }
+    #ways-in {
+      view-timeline: --scene-ways block;
+    }
+
+    /* The stage: one opaque screen that sticks to the top while its wrapper scrolls, and slides over the stage before it (later slides paint
+       above earlier ones by their order in the page). `overflow: clip` does not make a scroll container, so `sticky` keeps working. */
+    [data-stage] {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      align-content: stretch;
+      overflow: clip;
+      background: var(--ground);
+      border-radius: var(--scene-radius) var(--scene-radius) 0 0;
+      box-shadow:
+        var(--scene-shadow),
+        inset 0 1px 0 var(--hair);
+    }
+
+    /* the stage's content: the slide header, then the words (left) and the frame (right), centred in what is left under the page header. One
+       skeleton, one set of proportions and paddings for every slide. The grid fills the stage (a content-sized grid left the header floating). */
+    [data-stage-in] {
+      height: 100%;
+      align-content: stretch;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
+      row-gap: 0;
+      padding-inline: 2.5rem;
+      padding-block: calc(var(--landing-header-h) + 1.1rem) 1.75rem;
+      transform-origin: 50% 100%;
+    }
+
+    [data-stage-in] > [data-scene-copy] {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: center;
+      min-width: 0;
+      max-width: none;
+    }
+
+    [data-scene-copy] :is(h1, h2) {
+      font-size: clamp(2.2rem, 3.4vw, 3.3rem);
+    }
+    [data-scene-copy] > p:not(:first-child) {
+      font-size: 1.25rem;
+    }
+
+    /* THE FRAME: one size, shape, colour, radius and padding on every slide. What is in it is centred and scaled to fit (below). */
+    [data-stage-in] > [data-scene-picture] {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: center;
+      box-sizing: border-box;
+      width: 100%;
+      height: var(--slide-frame-h);
+      padding: 1.5rem;
+      display: grid;
+      place-items: center;
+      container-type: size;
+      overflow: clip;
+      background: var(--ground-deep);
+      border-radius: var(--r-card);
+      box-shadow: inset 0 0 0 1px var(--hair);
+    }
+
+    /* ONE scale rule: a picture has a natural width and height (--pic-w, --pic-h, in rem, measured, and held by a test) and is scaled by
+       the same factor in both directions, the smaller of "fit the frame's width" and "fit its height", never above --fit-max. The frame is the
+       container, so `cqw` and `cqh` are its inner width and height. (Typed division of lengths: Chromium 140+, Safari 18.2+, Firefox 140+; a browser without
+       it keeps zoom 1 and the pictures are drawn at their natural size.) */
+    [data-fit] {
+      --fit-max: 1.4;
+      width: var(--pic-w);
+      max-width: none;
+      zoom: min(var(--fit-max), calc(100cqw / var(--pic-w)), calc(100cqh / var(--pic-h)));
+    }
+    [data-day-phone] {
+      --pic-w: 19rem;
+      --pic-h: 37.25rem;
+    }
+    [data-plan-fit] {
+      --pic-w: 36rem;
+      --pic-h: 23rem;
+    }
+    [data-boundary-exchange] {
+      --pic-w: 30rem;
+      --pic-h: 17rem;
+    }
+    [data-evidence-main] {
+      --pic-w: 40rem;
+      --pic-h: 39.5rem;
+    }
+    [data-evidence-checks] {
+      --pic-w: 28rem;
+      --pic-h: 22rem;
+    }
+    [data-ways-in-grid] {
+      --pic-w: 38rem;
+      --pic-h: 34.5rem;
+    }
+    /* the Urdu script is taller (Nastaliq leading): the two pictures that hold translated words are measured for it too */
+    :lang(ur) [data-day-phone] {
+      --pic-h: 44.75rem;
+    }
+    :lang(ur) [data-ways-in-grid] {
+      --pic-h: 43.5rem;
+    }
+
+    /* the hero's frame holds the live field, which fills it: the field box takes the room left over the scrubber and the caption. The field's own
+       code is unchanged; its fade at the top and the bottom meets the frame's colour. */
+    #hero [data-scene-picture] {
+      --ground: var(--ground-deep);
+      place-items: stretch;
+      padding: 1rem 1.25rem;
+    }
+    #hero [data-field-column] {
+      height: 100%;
+      min-height: 0;
+      align-content: stretch;
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      gap: 0.6rem;
+    }
+    #hero [data-field-stage] {
+      height: auto;
+      min-height: 0;
+    }
+
+    /* the ways in: the video above, the four tiles under it in two columns (the plain page has them side by side) */
+    #ways-in [data-ways-in-grid] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    #ways-in [data-video-embed] {
+      justify-self: center;
+      width: 60%;
+    }
+    #ways-in [data-role-door] ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* ---------- the slide header: which slide of how many, and where you are (a picture; aria-hidden in the markup) ---------- */
+    [data-slide-header] {
+      display: flex;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      align-self: start;
+      align-items: center;
+      gap: 0.9rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    [data-slide-header] b {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    [data-slide-ticks] {
+      display: flex;
+      gap: 6px;
+      margin-inline-start: auto;
+    }
+    [data-slide-ticks] i {
+      width: 1.7rem;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--hair);
+    }
+    [data-slide-ticks] i[data-current] {
+      background: var(--signal);
+    }
+
+    /* ---------- the foot: the last slide's cover. It is a screen of its own (limits, story footer), a rest like the others. ---------- */
+    [data-landing-foot] {
+      position: relative;
+      margin-top: -100svh;
+      min-height: 100svh;
+      scroll-snap-align: start;
+      view-timeline: --scene-foot block;
+      background: var(--ground);
+      border-radius: var(--scene-radius) var(--scene-radius) 0 0;
+      box-shadow:
+        var(--scene-shadow),
+        inset 0 1px 0 var(--hair);
+    }
+    [data-landing-foot] > div {
+      padding-top: calc(var(--landing-header-h) + 2.5rem);
+    }
+
+    /* ---------- every animation here is scrubbed, linear and held at both ends; the longhands are written in each rule below ---------- */
+    [data-stage-in],
+    #morning [data-day-glass],
+    #morning [data-day-level],
+    #plan [data-plan-picture],
+    #plan [data-plan-picture] li,
+    #plan [data-plan-picture] [data-stop-slab],
+    #boundary [data-boundary-exchange] p,
+    #evidence [data-bar-fill],
+    #checks [data-evidence-checks] li,
+    #ways-in [data-video-embed],
+    #ways-in [data-role-door] li {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    /* The slide a later one covers STEPS BACK in 3D and dims, driven by the NEXT slide's slide-in. `timeline-scope` is needed to look at a timeline
+       that is not an ancestor's own; without it the slide-over still works and only the step-back is missing. */
+    @supports (timeline-scope: --a) {
+      #hero [data-stage-in] {
+        animation-timeline: --scene-morning;
+      }
+      #morning [data-stage-in] {
+        animation-timeline: --scene-plan;
+      }
+      #plan [data-stage-in] {
+        animation-timeline: --scene-boundary;
+      }
+      #boundary [data-stage-in] {
+        animation-timeline: --scene-evidence;
+      }
+      #evidence:has(+ #checks) [data-stage-in] {
+        animation-timeline: --scene-checks;
+      }
+      #evidence:not(:has(+ #checks)) [data-stage-in],
+      #checks [data-stage-in] {
+        animation-timeline: --scene-ways;
+      }
+      #ways-in [data-stage-in] {
+        animation-timeline: --scene-foot;
+      }
+      #hero [data-stage-in],
+      #morning [data-stage-in],
+      #plan [data-stage-in],
+      #boundary [data-stage-in],
+      #evidence [data-stage-in],
+      #checks [data-stage-in],
+      #ways-in [data-stage-in] {
+        animation-name: landing-recede;
+        animation-range: entry 0% entry 100%;
+      }
+    }
+    @keyframes landing-recede {
+      to {
+        transform: perspective(var(--scene-perspective)) translateY(var(--scene-recede-rise)) rotateX(var(--scene-recede-angle)) scale(var(--scene-recede-scale));
+        filter: brightness(var(--scene-recede-dim));
+      }
+    }
+
+    /* ---------- slide 2: the day on the worker's phone, driven by the scroll ---------- */
+    #morning [data-day-glass] {
+      animation-name: landing-day;
+      animation-timeline: --scene-morning;
+      animation-range: contain 0px contain var(--span);
+    }
+    @keyframes landing-day {
+      from {
+        --min: 360;
+      }
+      to {
+        --min: 840;
+      }
+    }
+    /* the clock is the counter of --min (hours, minutes), so its text is never animated; the resting text is hidden while it runs */
+    #morning [data-day-clock-text] {
+      display: none;
+    }
+    #morning [data-day-clock]::after {
+      counter-reset:
+        hh round(down, calc(var(--min) / 60), 1) mm calc(var(--min) - 60 * round(down, calc(var(--min) / 60), 1));
+      content: counter(hh, decimal-leading-zero) ":" counter(mm, decimal-leading-zero);
+    }
+    /* the "Now" marker (the line, an SVG line in the strip's 100-unit box) and its label slide along the strip by the same --min; the strip
+       mirrors in right to left (--day-sign) */
+    #morning [data-day-glass] [data-now] {
+      transform: translateX(calc(var(--day-sign) * ((var(--min) - var(--day-strip-min)) / var(--day-strip-len) * 100 - var(--day-now0)) * 1px));
+    }
+    #morning [data-day-glass] [data-spine] ol {
+      container-type: inline-size;
+    }
+    #morning [data-day-glass] [data-waypoint] {
+      translate: calc(var(--day-sign) * ((var(--min) - var(--day-strip-min)) / var(--day-strip-len) * 100 - var(--day-now0)) * 1cqw) 0;
+    }
+    /* four level layers share one grid cell; each fades OUT before the next fades IN (never two at once: an overlapping cross-fade garbled the
+       words). The changes are halfway between two rests, at 1/6, 1/2 and 5/6 of the run: 07:20, 10:00 and 12:40 on the clock, and the four rests
+       (0, 1/3, 2/3 and 3/3 of the run: 06:00, 08:40, 11:20, 14:00) each sit in the middle of a layer's full-opacity stretch (day-phone-data.ts;
+       tests/unit/features/judge/landing/day-phone.test.ts holds the two together). */
+    #morning [data-day-level] {
+      display: grid;
+      grid-area: 1 / 1;
+      animation-timeline: --scene-morning;
+      animation-range: contain 0px contain var(--span);
+    }
+    #morning [data-day-level="green"] {
+      animation-name: landing-level-green;
+    }
+    #morning [data-day-level="amber"] {
+      animation-name: landing-level-amber;
+    }
+    #morning [data-day-level="orange"] {
+      animation-name: landing-level-orange;
+    }
+    #morning [data-day-level="red"] {
+      animation-name: landing-level-red;
+    }
+    @keyframes landing-level-green {
+      0%,
+      13.667% {
+        opacity: 1;
+      }
+      16.667%,
+      100% {
+        opacity: 0;
+      }
+    }
+    @keyframes landing-level-amber {
+      0%,
+      16.667% {
+        opacity: 0;
+      }
+      19.667%,
+      47% {
+        opacity: 1;
+      }
+      50%,
+      100% {
+        opacity: 0;
+      }
+    }
+    @keyframes landing-level-orange {
+      0%,
+      50% {
+        opacity: 0;
+      }
+      53%,
+      80.333% {
+        opacity: 1;
+      }
+      83.333%,
+      100% {
+        opacity: 0;
+      }
+    }
+    @keyframes landing-level-red {
+      0%,
+      83.333% {
+        opacity: 0;
+      }
+      86.333%,
+      100% {
+        opacity: 1;
+      }
+    }
+
+    /* ---------- slide 3: the crew screen leans in, its rows land one by one, then the Stop slab (all done when the stage is pinned) ---------- */
+    #plan [data-plan-picture] {
+      --lean-sign: 1;
+      transform-origin: 0 50%;
+      animation-name: landing-lean;
+      animation-timeline: --scene-plan;
+      animation-range: entry 10% entry 100%;
+    }
+    #plan [data-plan-picture]:dir(rtl) {
+      --lean-sign: -1;
+      transform-origin: 100% 50%;
+    }
+    @keyframes landing-lean {
+      from {
+        transform: perspective(1400px) rotateY(calc(var(--scene-lean-angle) * var(--lean-sign))) translateX(calc(3rem * var(--lean-sign))) scale(0.94);
+      }
+      to {
+        transform: none;
+      }
+    }
+    #plan [data-plan-picture] li,
+    #plan [data-plan-picture] [data-stop-slab] {
+      --dir-sign: 1;
+      animation-name: landing-row;
+      animation-timeline: --scene-plan;
+    }
+    #plan [data-plan-picture]:dir(rtl) li,
+    #plan [data-plan-picture]:dir(rtl) [data-stop-slab] {
+      --dir-sign: -1;
+    }
+    #plan [data-plan-picture] li:nth-child(1) {
+      animation-range: entry 25% entry 65%;
+    }
+    #plan [data-plan-picture] li:nth-child(2) {
+      animation-range: entry 40% entry 80%;
+    }
+    #plan [data-plan-picture] li:nth-child(3) {
+      animation-range: entry 55% entry 95%;
+    }
+    #plan [data-plan-picture] [data-stop-slab] {
+      animation-range: entry 65% entry 100%;
+    }
+    @keyframes landing-row {
+      from {
+        transform: translateX(calc(3.5rem * var(--dir-sign)));
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    /* ---------- slide 4: the request, then the refusal ---------- */
+    #boundary [data-boundary-exchange] p {
+      --dir-sign: 1;
+      animation-timeline: --scene-boundary;
+    }
+    #boundary [data-boundary-exchange]:dir(rtl) p {
+      --dir-sign: -1;
+    }
+    #boundary [data-boundary-exchange] p:nth-child(1) {
+      animation-name: landing-from-start;
+      animation-range: entry 30% entry 70%;
+    }
+    #boundary [data-boundary-exchange] p:nth-child(2) {
+      animation-name: landing-from-end;
+      animation-range: entry 60% entry 100%;
+    }
+    @keyframes landing-from-start {
+      from {
+        transform: translateX(calc(-3rem * var(--dir-sign)));
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    @keyframes landing-from-end {
+      from {
+        transform: translateX(calc(3rem * var(--dir-sign))) scale(0.97);
+        opacity: 0;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    /* ---------- slide 5: the four bars grow from the inline start to their TRUE length; the numbers and sentences beside them are static text ---------- */
+    #evidence [data-bar-fill] {
+      transform-origin: 0 50%;
+      animation-name: landing-grow;
+      animation-timeline: --scene-evidence;
+    }
+    #evidence [data-evidence-bars]:dir(rtl) [data-bar-fill] {
+      transform-origin: 100% 50%;
+    }
+    #evidence [data-evidence-bars] li:nth-child(1) [data-bar-fill] {
+      animation-range: entry 30% entry 70%;
+    }
+    #evidence [data-evidence-bars] li:nth-child(2) [data-bar-fill] {
+      animation-range: entry 40% entry 80%;
+    }
+    #evidence [data-evidence-bars] li:nth-child(3) [data-bar-fill] {
+      animation-range: entry 50% entry 90%;
+    }
+    #evidence [data-evidence-bars] li:nth-child(4) [data-bar-fill] {
+      animation-range: entry 60% entry 100%;
+    }
+    @keyframes landing-grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: none;
+      }
+    }
+
+    /* ---------- slide 6: the two checks land one after the other ---------- */
+    #checks [data-evidence-checks] li {
+      animation-name: landing-row;
+      animation-timeline: --scene-checks;
+      --dir-sign: 1;
+    }
+    #checks [data-evidence-checks]:dir(rtl) li {
+      --dir-sign: -1;
+    }
+    #checks [data-evidence-checks] li:nth-child(1) {
+      animation-range: entry 35% entry 80%;
+    }
+    #checks [data-evidence-checks] li:nth-child(2) {
+      animation-range: entry 55% entry 100%;
+    }
+
+    /* ---------- slide 7: the ways in settle as the slide arrives ---------- */
+    #ways-in [data-video-embed] {
+      transform-origin: 100% 50%;
+      animation-name: landing-settle;
+      animation-timeline: --scene-ways;
+      animation-range: entry 20% entry 100%;
+    }
+    #ways-in [data-ways-in-grid]:dir(rtl) [data-video-embed] {
+      transform-origin: 0 50%;
+    }
+    @keyframes landing-settle {
+      from {
+        transform: perspective(1400px) rotateY(calc(-14deg * var(--dir-sign, 1))) scale(0.92);
+      }
+      to {
+        transform: none;
+      }
+    }
+    #ways-in [data-video-embed] {
+      --dir-sign: 1;
+    }
+    #ways-in [data-ways-in-grid]:dir(rtl) [data-video-embed] {
+      --dir-sign: -1;
+    }
+    #ways-in [data-role-door] li {
+      --dir-sign: 1;
+      animation-name: landing-row;
+      animation-timeline: --scene-ways;
+    }
+    #ways-in [data-ways-in-grid]:dir(rtl) [data-role-door] li {
+      --dir-sign: -1;
+    }
+    #ways-in [data-role-door] li:nth-child(1) {
+      animation-range: entry 40% entry 85%;
+    }
+    #ways-in [data-role-door] li:nth-child(2) {
+      animation-range: entry 50% entry 92%;
+    }
+    #ways-in [data-role-door] li:nth-child(3) {
+      animation-range: entry 60% entry 98%;
+    }
+    #ways-in [data-role-door] li:nth-child(4) {
+      animation-range: entry 70% entry 100%;
+    }
+  }
+}

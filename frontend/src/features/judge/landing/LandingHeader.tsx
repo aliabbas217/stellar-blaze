@@ -18,7 +18,7 @@ export function LandingHeader() {
     { href: "/supervisor", label: t("shell.desk.nav.crews") },
   ] as const;
   return (
-    <header className="relative z-20 flex items-center gap-4 border-b border-hair bg-ground px-4 py-1 sm:px-6">
+    <header data-landing-header="" className="relative z-20 flex items-center gap-4 border-b border-hair bg-ground px-4 py-1 sm:px-6">
       <FieldLink
         href="/"
         className="inline-flex min-h-(--target) flex-none items-center font-display text-sm font-semibold uppercase tracking-wordmark text-ink no-underline"

@@ -223,15 +223,23 @@
   --dur-press: 120ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  /* the landing's entry tilt (src/styles/landing-tilt.css, redesign S8): a picture settles flat as it scrolls into view, a small settle and
-     not a swing. Scroll-driven, so it has no duration of its own and needs no reduced-motion override here (the block is gated on
-     prefers-reduced-motion: no-preference). */
-  --tilt-perspective: 1200px;
-  --tilt-angle: 12deg;
-  --tilt-angle-x: 4deg;
-  --tilt-scale: 0.95;
-  --tilt-rise: 2rem;
-  --tilt-section-height: min(88svh, 52rem);
+  /* the landing's pinned slides (src/styles/landing-scenes.css, redesign S9): each slide is a stage that pins while it plays and the next slides over
+     it; the one before steps back in 3D and dims, and the page comes to rest on a whole slide (scroll-snap). All scroll-driven, so none of these has a
+     duration and none needs a reduced-motion override (the block is gated on prefers-reduced-motion: no-preference). Every slide is one screen
+     with one frame of one size (--slide-frame-h), so no slide is bigger than another. The morning slide has four rests, --slide-step apart. */
+  --scene-radius: 1.75rem;
+  --scene-shadow: 0 -30px 60px -20px oklch(0 0 0 / 0.55);
+  --scene-perspective: 1600px;
+  --scene-recede-angle: 6deg;
+  --scene-recede-scale: 0.9;
+  --scene-recede-rise: -2.5svh;
+  --scene-recede-dim: 0.45;
+  --scene-lean-angle: 18deg;
+  --slide-frame-h: min(70svh, 40rem);
+  --slide-step: 60svh;
+  --scene-span-morning: calc(var(--slide-step) * 3);
+  /* the landing's header is fixed over the deck on a desktop; this is its height (tests/e2e/judge-landing-scenes.spec.ts measures it) */
+  --landing-header-h: 3.3125rem;
 }
 
 /*

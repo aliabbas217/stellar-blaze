@@ -62,7 +62,7 @@ describe("the sign's language-aware leading", () => {
 
   it("the landing's h1 and the chapter headings read it (the hero's own h1, and one shared heading class for the chapters), and no other file moved to it", () => {
     const dir = path.resolve(import.meta.dirname, "../../../src/features/judge/landing");
-    const landing = readFileSync(path.join(dir, "LandingView.tsx"), "utf8");
+    const landing = readFileSync(path.join(dir, "LandingHero.tsx"), "utf8");
     const chapters = readFileSync(path.join(dir, "LandingChapters.tsx"), "utf8");
     expect(landing.match(/leading-\(--sign-leading-display\)/g)?.length).toBe(1);
     // the one shared heading class (chapter-classes.ts) carries the leading; no section writes one of its own
@@ -70,8 +70,8 @@ describe("the sign's language-aware leading", () => {
     const ways = readFileSync(path.join(dir, "WaysIn.tsx"), "utf8");
     expect(classes.match(/leading-\(--sign-leading-display\)/g)?.length).toBe(1);
     expect(chapters).not.toContain("leading-(--sign-leading-display)");
-    // every chapter heading takes that one class, not a leading of its own: the four story chapters and the ways in
-    expect(chapters.match(/className=\{HEADING\}/g)?.length).toBe(4);
+    // every chapter heading takes that one class, not a leading of its own: the five story headings (the checks have their own) and the ways in
+    expect(chapters.match(/className=\{HEADING\}/g)?.length).toBe(5);
     expect(ways.match(/className=\{HEADING\}/g)?.length).toBe(1);
     expect(landing + chapters + ways).not.toContain("leading-(--sign-leading-word)");
   });
