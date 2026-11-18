@@ -49,11 +49,11 @@ interface Target {
 const TRANSPARENT_TEXT =
   "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }";
 
-/** The marked text of the hero with its line boxes (relative to the hero's top left) and its colour as sRGB. */
-async function collect(page: Page): Promise<Target[]> {
-  return page.evaluate(() => {
-    const hero = document.querySelector("[data-landing-hero]");
-    if (hero === null) throw new Error("no [data-landing-hero]");
+/** The marked text of the hero (or of another root, the ways in) with its line boxes (relative to the root's top left) and its colour as sRGB. */
+async function collect(page: Page, root = HERO): Promise<Target[]> {
+  return page.evaluate((selector) => {
+    const hero = document.querySelector(selector);
+    if (hero === null) throw new Error(`no ${selector}`);
     const origin = hero.getBoundingClientRect();
     const scratch = document.createElement("canvas");
     scratch.width = 1;
@@ -89,8 +89,11 @@ async function collect(page: Page): Promise<Target[]> {
       });
     }
     return targets;
-  });
+  }, root);
 }
+
+/** The element the contrast helper reads by default: the landing hero. */
+const HERO = "[data-landing-hero]";
 
 interface Pair {
   readonly c: string;
@@ -156,13 +159,13 @@ async function ratios(page: Page, pair: Pair, targets: readonly Target[]): Promi
 }
 
 /**
- * Measures every `data-contrast` text of the landing hero as it is painted now. Leaves the page's text as it found it. The caller
+ * Measures every `data-contrast` text of the landing hero (or of `root`, the ways in) as it is painted now. Leaves the page's text as it found it. The caller
  * freezes the scene first (a paused day: the map and the orbit are still).
  */
-export async function measureHeroContrast(page: Page): Promise<ContrastLine[]> {
+export async function measureHeroContrast(page: Page, root: string = HERO): Promise<ContrastLine[]> {
   await page.evaluate(() => document.fonts.ready);
-  const hero = page.locator("[data-landing-hero]");
-  const targets = await collect(page);
+  const hero = page.locator(root);
+  const targets = await collect(page, root);
   const shot = async (): Promise<string> => (await hero.screenshot({ scale: "css", animations: "disabled" })).toString("base64");
   const c = await shot();
   const style = await page.addStyleTag({ content: TRANSPARENT_TEXT });

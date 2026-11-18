@@ -4,16 +4,17 @@ import { expect, test, type Page } from "@playwright/test";
 import { gateReport, watchConsole } from "./gate.ts";
 
 /*
- * The landing page (/en) in a production build (redesign S2): the skip link first, the h1 as the largest paint, the role door in the first fold,
+ * The landing page (/en) in a production build (redesign S2, S8): the skip link first, the h1 as the largest paint, the hero's one primary action
+ * in the first fold (the role door has moved down to the "ways in" section, after the story),
  * the phone sign and the field beside it with its states (ideal, loading, error, reduced motion), the keyboard slider, the story chapters with
- * the four bars read from the scored file, the story navigation. No API is involved: the page is static and its field files are static files,
- * so MSW and the mock API are never called.
+ * the four bars read from the scored file, the ways in, the story navigation. No API is involved: the page is static and its field files are static
+ * files, so MSW and the mock API are never called. The scroll tilt and the video block are in judge-landing-tilt.spec.ts.
  * Every title contains "landing", so `pnpm e2e -g landing` selects them. Screenshots are written only when SB_GATE_SHOTS names a
  * directory (the design gate run), never in a normal e2e run.
  *
- * The design gate's 35 % hero share is not asserted on the landing (`hero: false`): the first fold of a phone is the promise and the role door,
- * and the field is a picture beside the phone, not the backdrop of the page (decision D7). The tests below assert what replaces it: the door is in
- * the first fold, and the field sits after the phone with its caption.
+ * The design gate's 35 % hero share is not asserted on the landing (`hero: false`): the first fold of a phone is the promise and its one action,
+ * and the field is a picture beside the phone, not the backdrop of the page (decision D7). The tests below assert what replaces it: the primary
+ * action is in the first fold, and the field sits after the phone with its caption.
  */
 
 const WIDE = { width: 1440, height: 900 };
@@ -106,21 +107,26 @@ for (const [name, viewport] of [
   ["1440", WIDE],
   ["390", PHONE],
 ] as const) {
-  test(`landing hero at ${name}: the promise, then the role door in the first fold, and no statistic before a person`, async ({ page }) => {
+  test(`landing hero at ${name}: the promise, then one primary action in the first fold, no role door and no statistic before a person`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const errors = await open(page, viewport);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan tomorrow's heat tonight.");
-    const door = page.getByRole("navigation", { name: "Who is this for?" }).getByRole("link");
-    await expect(door).toHaveText([/^I work on a site/, /^I run a crew/, /^I look after safety/, /^I am reviewing this/]);
-    expect(await door.evaluateAll((els) => els.map((el) => el.getAttribute("href")))).toEqual(["/en/worker", "/en/supervisor/enter", "/en/hse/enter", "/en/tour"]);
-    // the first tile is in the first fold on both screens, and every tile is at least 44 px tall
-    const first = await door.first().boundingBox();
-    expect((first?.y ?? 0) + (first?.height ?? 0), "the first door tile is inside the first fold").toBeLessThanOrEqual(viewport.height);
-    for (const height of await door.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(height).toBeGreaterThanOrEqual(44);
-    // the hero's copy and the door carry no digit: the first number on the page is not a statistic
-    const copy = await page.locator("[data-contrast-name=kicker], #landing-title, [data-contrast-name=lede], [data-role-door]").allInnerTexts();
-    // "3-minute" (the tour tile) is a length of time, not a statistic.
-    expect(copy.join(" ").replace("A 3-minute tour", "")).not.toMatch(/\d/);
+    const hero = page.locator("[data-landing-hero]");
+    // the role door has moved down (the ways in): the hero has no door and no demo note
+    await expect(hero.locator("[data-role-door]")).toHaveCount(0);
+    await expect(hero).not.toContainText("This is a demo");
+    // exactly one primary action, and one quiet link; both are in-page anchors
+    const actions = hero.locator("[data-hero-actions] a");
+    await expect(actions).toHaveText(["See how it works", "Skip to the demo"]);
+    expect(await actions.evaluateAll((els) => els.map((el) => el.getAttribute("href")))).toEqual(["#morning", "#ways-in"]);
+    expect(await hero.locator("a, button").evaluateAll((els) => els.filter((el) => /\bbg-signal\b/.test(el.getAttribute("class") ?? "")).length), "one primary-styled action in the hero").toBe(1);
+    // the primary action is in the first fold on both screens, and both are at least 44 px tall
+    const first = await actions.first().boundingBox();
+    expect((first?.y ?? 0) + (first?.height ?? 0), "the primary action is inside the first fold").toBeLessThanOrEqual(viewport.height);
+    for (const height of await actions.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(height).toBeGreaterThanOrEqual(44);
+    // the hero's copy and its actions carry no digit: the first number on the page is not a statistic
+    const copy = await page.locator("[data-contrast-name=kicker], #landing-title, [data-contrast-name=lede], [data-hero-actions]").allInnerTexts();
+    expect(copy.join(" ")).not.toMatch(/\d/);
     await expect(page.locator("[data-hook], [data-field-readout]")).toHaveCount(0);
     await shot(page, "hero", viewport);
     await shotAs(page, `full-${name}-night.png`, true);
@@ -250,8 +256,8 @@ test("landing error state: the files did not load, and the scoreboard is one lin
   await page.setViewportSize(WIDE);
   const link = page.getByRole("alert").getByRole("link", { name: "See the scoreboard" });
   await expect(link).toHaveAttribute("href", "/en/replay");
-  // the role door and the chapters do not depend on the field files
-  await expect(page.locator("[data-role-door]")).toBeVisible();
+  // the role door (now in the ways in) and the chapters do not depend on the field files
+  await expect(page.locator("#ways-in [data-role-door]")).toBeVisible();
   await expect(page.locator("#evidence")).toBeAttached();
   await link.click();
   await expect(page).toHaveURL(/\/en\/replay$/);
@@ -261,7 +267,7 @@ test("landing chapters: the story in order, the four bars equal the scored file,
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = await open(page);
   await drawn(page);
-  expect(await page.locator("[data-landing-chapters] > section").evaluateAll((els) => els.map((el) => el.id))).toEqual(["morning", "plan", "boundary", "evidence", "limits"]);
+  expect(await page.locator("[data-landing-chapters] > section").evaluateAll((els) => els.map((el) => el.id))).toEqual(["morning", "plan", "boundary", "evidence", "ways-in", "limits"]);
   // the evidence chapter: four bars, longest first, their numbers read from the scored file by this test (never typed here)
   const policy = JSON.parse(readFileSync(path.resolve("data/eval/2026/policy_scoreboard.json"), "utf8")) as {
     leads: { lead_days: number; rows: { policy: string; missed_danger_hours: { value: number }; false_alarm_hours: { value: number } }[] }[];
@@ -483,7 +489,8 @@ test("landing in Urdu on the 2D path (?static) and at tablet width", async ({ pa
 /**
  * The hero grows with its copy: nothing the reader needs is clipped or covered where the copy runs taller than the screen (a laptop
  * 768 px high, a tablet, Arabic-script line heights of 2.5). A clipped or covered link is still focusable, so this is measured with the
- * element under the pointer, not with the DOM: all four role-door tiles and the slider are reachable.
+ * element under the pointer, not with the DOM: both hero actions and the slider are reachable. (The four role-door tiles moved to the ways
+ * in: judge-landing-tilt.spec.ts holds them reachable at the same sizes.)
  */
 for (const [url, width, height] of [
   ["/en", 900, 800],
@@ -492,7 +499,7 @@ for (const [url, width, height] of [
   ["/ur", 1024, 768],
   ["/ur", 1440, 900],
 ] as const) {
-  test(`landing hero keeps the role door and the slider reachable at ${url} ${String(width)}x${String(height)}`, async ({ page }) => {
+  test(`landing hero keeps its actions and the slider reachable at ${url} ${String(width)}x${String(height)}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, { width, height }, `${url}?static`);
     await drawn(page);
@@ -511,10 +518,10 @@ for (const [url, width, height] of [
         // an ancestor under the pointer is what a cover looks like, so it must not count as reachable.
         return top !== null && (el === top || el.contains(top)) ? "reachable" : `covered by ${top?.tagName ?? "nothing"} ${top?.className.toString().slice(0, 40) ?? ""}`;
       };
-      const door = [...document.querySelectorAll("[data-role-door] a")].map((a) => covered(a));
-      return { door, scrubber: covered(document.querySelector("[data-hour-slider]")) };
+      const actions = [...document.querySelectorAll("[data-hero-actions] a")].map((a) => covered(a));
+      return { actions, scrubber: covered(document.querySelector("[data-hour-slider]")) };
     });
-    expect(result).toEqual({ door: ["reachable", "reachable", "reachable", "reachable"], scrubber: "reachable" });
+    expect(result).toEqual({ actions: ["reachable", "reachable"], scrubber: "reachable" });
   });
 }
 
@@ -530,8 +537,9 @@ test("landing spine shows the ticks 00:00, 06:00, 12:00, 18:00, 00:00 and no oth
 });
 
 /**
- * The hero in the right-to-left languages never overflows sideways, and every control keeps its 44 px target, at the three widths the
- * gate holds (320, 390 and 768 px): the Nastaliq line height (2.5) grows the tiles and the headline, it never clips or pushes the page wide.
+ * The page in the right-to-left languages never overflows sideways, and every control keeps its 44 px target, at the three widths the
+ * gate holds (320, 390 and 768 px): the Nastaliq line height (2.5) grows the role-door tiles (in the ways in) and the headline, it never clips or
+ * pushes the page wide.
  */
 for (const locale of ["ur", "ar"] as const) {
   for (const width of [320, 390, 768] as const) {

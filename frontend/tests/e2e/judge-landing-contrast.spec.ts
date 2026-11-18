@@ -186,3 +186,45 @@ test("landing contrast guard bites: an h1 shrunk to 20 px is no longer large tex
   expect(shrunk?.threshold, "at 20 px and weight 400 the threshold is the body 4.5, not the attribute's 3").toBe(4.5);
   expect(failures(small), "the declared kind no longer matches the rendered size, by element name").toMatch(/kind mismatch h1: declared large but rendered at 20px/);
 });
+
+/**
+ * The ways in (redesign S8) carries the demo tag and its sentence that used to sit under the role door in the hero, with their contrast marks.
+ * They are measured here on painted pixels, AT REST (the section centred, so a picture of the entry effect is flat), with the effect ON (no
+ * reduced-motion request) and with reduced motion, at three widths, in English and Urdu. The marks are not vacuous: both names must be read.
+ */
+for (const locale of ["en", "ur"] as const) {
+  for (const motion of ["no-preference", "reduce"] as const) {
+    for (const width of [1100, 1280, 1440] as const) {
+      test(`landing contrast: the ways in, ${locale}, ${motion === "reduce" ? "reduced motion" : "the entry effect on"}, ${String(width)} px: the demo tag and its sentence 4.5:1 at rest`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.emulateMedia({ reducedMotion: motion });
+        await page.setViewportSize({ width, height: 1100 });
+        await page.goto(`/${locale}?static`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() => {
+          const el = document.querySelector("#ways-in") as HTMLElement;
+          const r = el.getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2), behavior: "instant" });
+        });
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  resolve();
+                });
+              });
+            }),
+        );
+        // at rest: the block is flat (with the effect on) or was never animated (reduced motion)
+        expect(await page.locator("#ways-in [data-tilt]").evaluate((el) => getComputedStyle(el).transform), "the ways in is flat at rest").toBe("none");
+        const lines = await measureHeroContrast(page, "#ways-in");
+        const names = new Set(lines.map((line) => line.name));
+        for (const wanted of ["demo-tag", "door-note"]) expect(names, `no "${wanted}" measured`).toContain(wanted);
+        for (const line of lines) expect(line.pixels, `${line.name}: pixels read`).toBeGreaterThan(0);
+        expect(failures(lines), `${locale} ${motion} ${String(width)} px`).toBe("");
+      });
+    }
+  }
+}
