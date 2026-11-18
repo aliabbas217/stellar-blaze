@@ -1745,6 +1745,20 @@
         },
         "note": "This is a demo. The crews and people are made up. Workers never need an account."
       },
+      "hero": {
+        "primary": "See how it works",
+        "skip": "Skip to the demo"
+      },
+      "ways": {
+        "eyebrow": "Try the demo",
+        "heading": "Choose your way in"
+      },
+      "video": {
+        "title": "The 3-minute video",
+        "play": "Play the video",
+        "soon": "Our 3-minute video arrives here on 19 November.",
+        "notLoaded": "Nothing is loaded from YouTube until you press Play."
+      },
       "phone": {
         "site": "Mussafah M-14 yard",
         "demo": "Demo",
