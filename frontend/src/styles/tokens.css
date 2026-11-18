@@ -238,6 +238,10 @@
   --slide-frame-h: min(70svh, 40rem);
   --slide-step: 60svh;
   --scene-span-morning: calc(var(--slide-step) * 3);
+  /* the pinned stretch of the morning slide as a share of its `contain` range (100svh + the span): 3 steps of 60svh in 280svh. A share, not
+     a length: Chromium maps a `contain Npx` offset of a subject taller than the window to the wrong scroll offset (measured: at 1280 x 720 the
+     clock ran 06:00 to 14:00 in 992 px instead of 1296 px), while a percentage is right at every window size (tests/unit/features/judge/landing/day-phone.test.ts holds the arithmetic) */
+  --scene-morning-range: contain 0% contain 64.2857%;
   /* the landing's header is fixed over the deck on a desktop; this is its height (tests/e2e/judge-landing-scenes.spec.ts measures it) */
   --landing-header-h: 3.3125rem;
 }

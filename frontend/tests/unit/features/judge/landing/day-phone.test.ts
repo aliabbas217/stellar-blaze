@@ -97,6 +97,9 @@ describe("the demo day of the phone: the constants", () => {
     expect(Number(/--slide-step: ([\d.]+)svh;/.exec(tokens)?.[1])).toBe(60);
     expect(tokens).toMatch(/--scene-span-morning: calc\(var\(--slide-step\) \* 3\);/);
     expect(RESTS).toHaveLength(4);
+    // the run is the share of the `contain` range (100svh + the span) that the three steps make: the rests are then at 0, 1/3, 2/3 and 3/3 of the run in every window
+    const share = Number(/--scene-morning-range: contain 0% contain ([\d.]+)%;/.exec(tokens)?.[1]);
+    expect(share).toBeCloseTo(((3 * 60) / (100 + 3 * 60)) * 100, 3);
   });
 
   it("the picture at rest (the plain page, small screens, reduced motion) is ten fifteen in the orange step, with the clock it says", () => {

@@ -123,7 +123,7 @@ describe("landing-scenes.css: what it may do", () => {
     expect(named.length).toBeGreaterThan(10);
     // every timeline is one of the five this file defines, and every rule that sets a range sets it over a view timeline range
     for (const m of code.matchAll(/^\s+animation-timeline:\s*([^;]+);/gm)) expect(m[1]).toMatch(/^--scene-(morning|plan|boundary|evidence|checks|ways|foot)$/);
-    for (const m of code.matchAll(/^\s+animation-range:\s*([^;]+);/gm)) expect(m[1]).toMatch(/^(entry|contain) /);
+    for (const m of code.matchAll(/^\s+animation-range:\s*([^;]+);/gm)) expect(m[1]).toMatch(/^(entry \d+% entry \d+%|var\(--scene-morning-range\))$/);
     // the fill and the easing are held in one list for every animated element
     const shared = styleRules.find((r) => /animation-fill-mode: both;/.test(r.body) && /animation-timing-function: linear;/.test(r.body) && r.selector.includes("#morning [data-day-glass]"));
     expect(shared).toBeDefined();
@@ -173,7 +173,7 @@ describe("landing-scenes.css: what it may do", () => {
     expect(ranges.length).toBeGreaterThan(15);
     for (const rule of ranges) {
       const range = /animation-range:\s*([^;]+);/.exec(rule.body)?.[1];
-      if (rule.selector.startsWith("#morning [data-day")) expect(range, rule.selector).toBe("contain 0px contain var(--span)");
+      if (rule.selector.startsWith("#morning [data-day")) expect(range, rule.selector).toBe("var(--scene-morning-range)");
       else expect(range, rule.selector).toMatch(/^entry \d+% entry \d+%$/);
     }
   });

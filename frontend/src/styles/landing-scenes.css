@@ -210,11 +210,19 @@
       --pic-w: 38rem;
       --pic-h: 34.5rem;
     }
-    /* the Urdu script is taller (Nastaliq leading): the two pictures that hold translated words are measured for it too */
-    :lang(ur) [data-day-phone] {
+    /* the other scripts are taller (Arabic, Indic, and most of all Urdu's Nastaliq): the two pictures that hold translated words are measured for them
+       too (English 37.25 and 34.5 rem, Arabic and Hindi up to 39 and 35, Urdu 44.5 and 43.3; tests/e2e/judge-landing-scenes.spec.ts holds that
+       nothing overflows its frame in English and Urdu) */
+    [data-day-phone]:not(:lang(en)) {
+      --pic-h: 39.5rem;
+    }
+    [data-day-phone]:lang(ur) {
       --pic-h: 44.75rem;
     }
-    :lang(ur) [data-ways-in-grid] {
+    [data-ways-in-grid]:not(:lang(en)) {
+      --pic-h: 35.5rem;
+    }
+    [data-ways-in-grid]:lang(ur) {
       --pic-h: 43.5rem;
     }
 
@@ -362,7 +370,7 @@
     #morning [data-day-glass] {
       animation-name: landing-day;
       animation-timeline: --scene-morning;
-      animation-range: contain 0px contain var(--span);
+      animation-range: var(--scene-morning-range);
     }
     @keyframes landing-day {
       from {
@@ -400,7 +408,7 @@
       display: grid;
       grid-area: 1 / 1;
       animation-timeline: --scene-morning;
-      animation-range: contain 0px contain var(--span);
+      animation-range: var(--scene-morning-range);
     }
     #morning [data-day-level="green"] {
       animation-name: landing-level-green;
