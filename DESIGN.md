@@ -355,7 +355,7 @@ check mark and weight 600, so selection never relies on colour. The tab bar is a
 
 One vocabulary: 150-240 ms, `cubic-bezier(0.2, 0, 0, 1)`, opacity and transform only. Cross-document View
 Transitions (`@view-transition { navigation: auto }`) with shared names `wordmark`, `spine`, `level`. The landing
-plays the day (the only autoplay); the scoreboard ticks once on arrival; everything else moves only on input.
+plays the day (the only autoplay); on a desktop pointer its pictures also settle from a slight tilt to flat as they scroll into view (CSS scroll-driven, native scroll, entry only, off under reduced motion; ADR 0089); the scoreboard ticks once on arrival; everything else moves only on input.
 `prefers-reduced-motion`: no animation, final frames, same layout.
 
 ## 8. 3D (ADR 0037)

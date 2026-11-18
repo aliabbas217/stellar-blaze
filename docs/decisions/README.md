@@ -92,6 +92,7 @@ Process: [ADR 0012](0012-decision-record-process.md). Accepted ADRs are never de
 | [0086](0086-france-central-demo-hosting.md) | The demo runs in Azure France Central; the design target stays UAE North | Accepted by the architect (owner informed in the controller's report of 2026-11-18) | 2026-11-18 | Amends 0072 and 0001 |
 | [0087](0087-continuous-deployment-from-main.md) | Continuous deployment from `main`; the immutable OIDC subject; the post-submission rule | Accepted (owner decision, 2026-11-17) for main and deploy-from-main; the post-submission rule is the owner's in its core, its pull-request part Proposed | 2026-11-18 | Applies 0073 and 0042 |
 | [0088](0088-settings-sheet-body-loads-on-first-open.md) | Settings sheet body loads on first open; a misplaced import is fixed; the 170 KB product budget stands | Accepted by the architect (owner informed in the controller's report of 2026-11-18); built and measured | 2026-11-18 | Amends 0069 by pointer |
+| [0089](0089-landing-native-scroll-tilt-ways-in-and-video.md) | The landing moves with a native-scroll CSS tilt; the role door follows the story into a "ways in" section with the video; no 3D library | Proposed (design delegated by the owner 2026-11-18; accept on his review of the local build) | 2026-11-18 | Supersedes 0076 §2 (the door leaves the hero); applies 0037 §4 |
 
 ## Decisions recorded inside earlier ADRs (linked, not duplicated)
 | Cut / park / defer | Where decided |

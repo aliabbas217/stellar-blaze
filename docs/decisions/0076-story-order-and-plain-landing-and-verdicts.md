@@ -24,3 +24,6 @@ A judge test shows the scoreboard is reached too late; the video order changes a
 
 ## Links
 [ADR 0064](0064-f2-demo-copy-and-data-rulings.md) · [0034](0034-demo-strategy.md) · [0075](0075-three-layer-information-model-and-where-from-chip.md) · [02-narrative](../design/redesign-2026-11-17/02-narrative.md)
+
+## Amendments
+- **2026-11-18 ([ADR 0089](0089-landing-native-scroll-tilt-ways-in-and-video.md), Proposed):** the role door no longer sits in the hero; it moves to a "ways in" section after the evidence chapter, next to the video. The hero keeps its kicker, headline, lede, phone and field and gets one primary action ("See how it works") and one quiet link ("Skip to the demo"). The story order, ledger numbers only and plain verdicts are unchanged; the limits stay last.
