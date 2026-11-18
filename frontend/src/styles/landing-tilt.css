@@ -1,0 +1,65 @@
+/*
+ * The landing's entry tilt (redesign S8, ADR 0089). THE WHOLE EFFECT IS THIS ONE GATED BLOCK: delete the file and its @import in globals.css
+ * and the page is exactly the plain stack (the hooks in the markup, `data-tilt` and `data-landing-story`, then do nothing).
+ *
+ * What it does. The pictures marked `data-tilt` (the crew screen of "tonight's plan", the refusal of "the boundary", the bars of the
+ * evidence, the "ways in" block) settle from a tilted, slightly receded pose to FLAT as they scroll into view, and stay flat. Text is never
+ * a subject of it; the hero is not marked. Each story section reads as a screen (`min-height`, its content centred) so the entry has
+ * room to travel.
+ *
+ * How it stays safe (the research is in docs and ADR 0089: scroll-jacking disorients readers, a pinned or snapped page breaks zoom and the
+ * keyboard, a fade on the text reads as slow):
+ *  - native scroll only. A CSS scroll-driven animation (`animation-timeline: view()`): no script, no listener, no snapping, no pinning, no
+ *    smooth-scroll library, no dependency. Cost: 0 KB of script.
+ *  - gated on ALL of: the browser supports it, a desktop-sized viewport (1100 x 640 and up, so 400 % zoom, which is about 320 CSS px wide,
+ *    turns it off), a fine hovering pointer (not a touch screen), and no reduced-motion request. Outside the gate the page is today's layout
+ *    byte for byte: that fallback is the tested state.
+ *  - only `transform`, as a function inside the keyframe (no `perspective` property on a wrapper), and ONLY while entering: the animation
+ *    runs over `entry 0%` to `entry 70%` and ends at `none`, so a picture is flat whenever it is centred or being read. The fill is
+ *    `backwards`, not `both`: after the range the animation has no effect at all and the computed transform is really `none`. With
+ *    `both`, Chrome keeps an identity matrix on the element for good, which is a stacking context and a containing block for fixed
+ *    descendants (measured: computed transform `matrix(1, 0, 0, 1, 0, 0)` at rest). Never opacity, text, width, height, margin or
+ *    shadow, and no `will-change`.
+ *  - the pose recedes from its hinge (the edge nearest the text), so no part of a box moves outward and the page cannot gain a horizontal
+ *    scroll; tests/e2e/judge-landing-tilt.spec.ts measures that at three widths and several scroll positions.
+ *  - right to left mirrors the angle and the hinge. `:dir(rtl)` is the element's own direction, not the page's: the story sections are
+ *    `lang="en" dir="ltr"` blocks even in an Urdu page, and they must not mirror.
+ *  - `min-height`, never `height`: a section grows with its copy (Nastaliq, 320 px) instead of clipping it.
+ * The values are tokens (tokens.css: --tilt-*).
+ */
+@media (min-width: 1100px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes landing-tilt-settle {
+      from {
+        transform: perspective(var(--tilt-perspective)) rotateY(calc(var(--tilt-angle) * var(--tilt-sign, 1))) rotateX(var(--tilt-angle-x))
+          translate3d(0, var(--tilt-rise), 0) scale(var(--tilt-scale));
+      }
+      to {
+        transform: none;
+      }
+    }
+
+    [data-tilt] {
+      --tilt-sign: 1;
+      transform-origin: 0% 50%;
+      animation: landing-tilt-settle linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    [data-tilt]:dir(rtl) {
+      --tilt-sign: -1;
+      transform-origin: 100% 50%;
+    }
+
+    [data-landing-story] {
+      min-height: var(--tilt-section-height);
+      align-content: center;
+    }
+
+    /* a screen already carries its own air above and below: the stack's 6rem gap on top of it would double the blank between two */
+    [data-landing-chapters] {
+      gap: 0;
+    }
+  }
+}

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./tokens.css";
+@import "./landing-tilt.css";
 
 /*
  * Tailwind vocabulary for Qaylula. Values live in tokens.css; this file only names them. The default palette, type

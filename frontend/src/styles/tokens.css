@@ -222,6 +222,16 @@
   --dur-2: 240ms;
   --dur-press: 120ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* the landing's entry tilt (src/styles/landing-tilt.css, redesign S8): a picture settles flat as it scrolls into view, a small settle and
+     not a swing. Scroll-driven, so it has no duration of its own and needs no reduced-motion override here (the block is gated on
+     prefers-reduced-motion: no-preference). */
+  --tilt-perspective: 1200px;
+  --tilt-angle: 12deg;
+  --tilt-angle-x: 4deg;
+  --tilt-scale: 0.95;
+  --tilt-rise: 2rem;
+  --tilt-section-height: min(88svh, 52rem);
 }
 
 /*
