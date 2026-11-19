@@ -74,6 +74,43 @@ def n500_equivalence() -> dict[str, object]:
     return out
 
 
+def run_cluster_c8(ctx: Context, *, workers: int = 8) -> None:
+    """Regime (c) check of C8 (not a candidate): leave one airport cluster out inside each fold, as ``stage2_cluster``.
+
+    The new site's own morning observations and recent errors are the features (what a pilot site with a sensor would
+    have); the joined per-fold caches are named ``C8cl``.
+    """
+    from training.experiments.stage2_cluster import clusters
+
+    extra, columns = c8_extra(ctx)
+    for spec in FOLDS:
+        joined = CACHE / f"C8cl__{spec.held_out}__train{'-'.join(str(x) for x in spec.train)}.parquet"
+        if joined.exists():
+            log(f"C8cl: held-out {spec.held_out}: cached")
+            continue
+        parts = [
+            run_fold(
+                f"C8cl_{cluster}",
+                spec,
+                ctx,
+                extra=extra,
+                extra_columns=columns,
+                train_exclude=stations,
+                test_only=stations,
+                workers=workers,
+            )
+            for cluster, stations in clusters().items()
+        ]
+        pl.concat(parts).write_parquet(joined)
+    record_candidate(
+        "C8",
+        "C8cl-leave-one-cluster-out",
+        "regime-c",
+        "regime (c) check of C8, six clusters x three folds",
+        counted=False,
+    )
+
+
 def nested_specs() -> tuple[FoldSpec, ...]:
     """One training summer, one scored summer: the six out-of-fold fits the isotonic maps of C2 and C9 are fitted on."""
     return tuple(FoldSpec(held, (trainer,)) for held in ALL_SUMMERS for trainer in ALL_SUMMERS if trainer != held)
@@ -82,7 +119,7 @@ def nested_specs() -> tuple[FoldSpec, ...]:
 def main() -> None:
     """Dispatch the round-2 runs."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested", "c10", "check-500"])
+    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested", "c10", "check-500", "cluster"])
     parser.add_argument("model", nargs="?", choices=["c3", "c8"])
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--force", action="store_true")
@@ -128,6 +165,8 @@ def main() -> None:
         record_candidate(
             "C3", "n500", "candidate", "C3 (k = 3, 7, 14) with 500 joint samples instead of 50 (a serving setting)"
         )
+    elif args.what == "cluster":
+        run_cluster_c8(ctx, workers=args.workers)
     elif args.what == "check-500":
         report = n500_equivalence()
         write_json(OUT / "stage3_n500_equivalence.json", {"provenance": provenance(), **report})

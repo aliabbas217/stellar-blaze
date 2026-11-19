@@ -401,6 +401,7 @@ Written after round 1; the rule is unchanged (OMAA safeguard included). Candidat
 | C9b/blend-C8-c0w | candidate | yes | 2024,2025,2026 | equal-weight empirical-CDF rank average of C8 and C0W, nested out-of-fold isotonic probability |
 | C0N/reference | reference | no | 2024,2025,2026 | C0 with T, Td and wind shifted by OLS slopes times the morning's error |
 | C3/nested-single-summer | reference | no | 2024,2025,2026 | fits on one training summer scoring the other: the out-of-fold scores of the C9 blends |
+| C8/C8cl-leave-one-cluster-out | regime-c | no | 2024,2025,2026 | regime (c) check of C8, six clusters x three folds |
 | C8/nested-single-summer | reference | no | 2024,2025,2026 | fits on one training summer scoring the other: the out-of-fold scores of the C9 blends |
 
 ## R2. False-alarm hours at the same detection rate (the table asked for)
@@ -613,6 +614,22 @@ Folds 2025 and 2026 only (AIFS has no 2024 forecasts, ADR 0020); each cell: POD 
 
 Rule, read as "both of the 2 summers": (a) FAILS, (b) FAILS, (c) holds; clause (d) is not established (the AIFS feed would be a new serving input); a two-fold result is a direction, not a release candidate.
 
+### R5.5 New airports (regime (c)): leave one cluster out, C8 against C1 and C3
+
+A model trained without an airport's cluster, scored at that cluster's airports in the held-out summer, with cold features plus the new site's own earlier observations (what a pilot site with a sensor would have). Not a candidate (not counted in N); the plan reserves it for the finalist. POD minus C0 at matched false-alarm hours, 8 airports pooled, three summers, lead 1: C1cl: -0.048 [-0.066, -0.032] balanced, -0.042 [-0.053, -0.031] protective; C3cl: -0.023 [-0.040, -0.006] balanced, -0.027 [-0.038, -0.017] protective; C8cl: +0.039 [+0.023, +0.057] balanced, +0.009 [+0.000, +0.017] protective.
+
+| Method | 2024 | 2025 | 2026 | 2024+2025+2026 | AUC pooled |
+|---|---|---|---|---|---|
+| C1cl | -0.078 [-0.112, -0.047]<br>-0.054 [-0.076, -0.034] | -0.054 [-0.088, -0.022]<br>-0.035 [-0.059, -0.011] | -0.012 [-0.040, +0.016]<br>-0.025 [-0.041, -0.008] | -0.048 [-0.066, -0.032]<br>-0.042 [-0.053, -0.031] | 0.856 |
+| C3cl | -0.043 [-0.072, -0.013]<br>-0.039 [-0.058, -0.022] | -0.030 [-0.066, +0.004]<br>-0.023 [-0.047, +0.006] | -0.004 [-0.033, +0.036]<br>-0.021 [-0.036, -0.003] | -0.023 [-0.040, -0.006]<br>-0.027 [-0.038, -0.017] | 0.867 |
+| C8cl | +0.028 [+0.002, +0.061]<br>-0.012 [-0.029, +0.003] | +0.035 [+0.009, +0.061]<br>+0.024 [+0.006, +0.040] | +0.047 [+0.015, +0.083]<br>+0.017 [+0.003, +0.028] | +0.039 [+0.023, +0.057]<br>+0.009 [+0.000, +0.017] | 0.893 |
+
+| Method | 2024 | 2025 | 2026 | 2024+2025+2026 | AUC pooled |
+|---|---|---|---|---|---|
+| C1cl | +0.006 [-0.068, +0.080]<br>-0.053 [-0.091, -0.014] | +0.002 [-0.074, +0.062]<br>-0.034 [-0.069, +0.016] | -0.103 [-0.171, -0.040]<br>-0.110 [-0.166, -0.019] | -0.048 [-0.098, -0.002]<br>-0.055 [-0.083, -0.034] | 0.858 |
+| C3cl | +0.013 [-0.051, +0.083]<br>-0.044 [-0.084, -0.009] | +0.002 [-0.079, +0.077]<br>-0.044 [-0.081, +0.025] | -0.071 [-0.137, -0.014]<br>-0.066 [-0.136, -0.016] | -0.023 [-0.061, +0.016]<br>-0.049 [-0.071, -0.022] | 0.868 |
+| C8cl | +0.053 [-0.012, +0.110]<br>-0.018 [-0.053, +0.020] | +0.031 [-0.028, +0.089]<br>-0.018 [-0.052, +0.039] | -0.027 [-0.094, +0.036]<br>-0.035 [-0.095, -0.003] | +0.025 [-0.010, +0.064]<br>-0.026 [-0.041, +0.002] | 0.887 |
+
 ## R6. Calibration (ECE, Brier in parentheses), lead 1
 
 **ALL8**
@@ -710,6 +727,7 @@ P0 to P2 are the raw forecast's and must equal the committed v1 board exactly: t
 | using the morning's observations (a same-day refresh at about 10:00 local), the C9b blend (C8 with the raw WBGT) cuts false-alarm hours against C0 | see the numbers | 8 airports: POD 0.80 +19% [+15%, +23%], POD 0.90 +19% [+16%, +22%]; OMAA: POD 0.80 +12% [+5%, +23%], POD 0.90 +8% [+1%, +18%] |
 | using the morning's observations (a same-day refresh at about 10:00 local), C8 at 500 samples cuts false-alarm hours against C0 | see the numbers | 8 airports: POD 0.80 +28% [+23%, +33%], POD 0.90 +24% [+20%, +29%]; OMAA: POD 0.80 +5% [-4%, +23%], POD 0.90 +7% [-5%, +17%] |
 | A day-ahead candidate (no morning observations) cuts false alarms, pooled | yes for the pooled scope, none of them clears the rule | C3 at 500 samples: 8 airports +17% [+12%, +23%] / +18% [+12%, +22%], OMAA -6% [-17%, +10%] / -12% [-20%, +2%]; C9a blend (C3 with the raw WBGT): 8 airports +14% [+10%, +18%] / +17% [+13%, +20%], OMAA +5% [-3%, +16%] / +2% [-5%, +13%] |
+| using the morning's observations (a same-day refresh at about 10:00 local), at an airport the model was not trained on (with that site's own morning observations), C8 beats a threshold on the raw forecast, 8 airports pooled | yes at both budgets, but the protective interval starts at zero | C8: +0.039 [+0.023, +0.057] / +0.009 [+0.000, +0.017]; the same check gave C1 -0.048 [-0.066, -0.032] / -0.042 [-0.053, -0.031] and C3 -0.023 [-0.040, -0.006] / -0.027 [-0.038, -0.017] (worse than the raw forecast); at OMAA as a new site C8 is +0.025 [-0.010, +0.064] / -0.026 [-0.041, +0.002]; not run for the C9b blend |
 | A round-2 candidate satisfies the release rule | **yes: C9b** | release table above |
 | What a candidate that uses the morning's observations may be called | "using the morning's observations (a same-day refresh at about 10:00 local)"; never "day-ahead" | plan amendment 3, reading rules |
 | Any statement about summer 2027 | **no**: it is the prospective test | |
@@ -720,7 +738,7 @@ P0 to P2 are the raw forecast's and must equal the committed v1 board exactly: t
 - The prospective test (summer 2027) and any claim about it.
 - Nothing was wired into `serving_path`, the replay or the website; v1 stays the released model. Stage D prepared files only (section R9): no release, no website change, no change under `backend/models`.
 - No registered thresholds for a v2 policy: the development scoreboard reuses v1's thetas, un-retuned.
-- No new-airport check (regime (c)) for the C8 family; round 1's check of C3 was worse than the raw forecast at held-out airports, so a claim beyond the eight airports is not supported.
+- The new-airport check (regime (c)) of C8 ran after the release verdict (section R5.5; it is not a candidate and is not counted); it was not run for the C9b blend, and a claim beyond the eight airports needs its own registered check.
 - No serving fallback test and no measurement of 500 samples with parallel TWL solves in the serving path (the 500-sample variants fail clause (d) as measured, in one process).
 - No candidate beyond Amendment 3's list was run; the single-window and per-feature ablations of C8 were not run (the plan allowed no other candidate without a dated Amendment 3b).
 - Interim reports written while the runs were in progress (`r2_c8`, `r2_s1`, `r2_c9a`, `r2_c9b`, `r2_n500`) were superseded by `round2` (identical numbers for the methods they share) and are not committed.

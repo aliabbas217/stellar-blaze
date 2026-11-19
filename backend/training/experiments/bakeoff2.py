@@ -380,6 +380,32 @@ def _against_lines(doc: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _cluster_lines() -> list[str]:
+    """Regime (c): leave one airport cluster out inside each fold; C8 (the new site's own morning) against C1 and C3."""
+    doc = _stem("frontier_r2_cluster")
+    if doc is None:
+        return ["The new-airport check of C8 was not run (no `frontier_r2_cluster`).", ""]
+    f = doc["results"]
+    pooled8 = f"ALL8|lead1|{POOLED}"
+    methods = [m for m in ("C1cl", "C3cl", "C8cl") if _have(f, m)]
+    cells = "; ".join(
+        f"{_name(m)}: {_cell(f, pooled8, m, 'd_pod_bal')} balanced, {_cell(f, pooled8, m, 'd_pod_prot')} protective"
+        for m in methods
+    )
+    lines = [
+        "A model trained without an airport's cluster, scored at that cluster's airports in the held-out summer, with "
+        "cold features plus the new site's own earlier observations (what a pilot site with a sensor would have). Not "
+        "a candidate (not counted in N); the plan reserves it for the finalist. POD minus C0 at matched false-alarm "
+        f"hours, 8 airports pooled, three summers, lead 1: {cells}.",
+        "",
+        *_frontier_table(f, methods, "ALL8"),
+        "",
+        *_frontier_table(f, methods, "OMAA"),
+        "",
+    ]
+    return lines
+
+
 def _stage_d_lines() -> list[str]:
     """Stage D: the candidate directory (manifest) and the development scoreboard against the committed v1 board."""
     root = OUT_DIR / "v2_candidate"
@@ -531,6 +557,27 @@ def _claims(f: Mapping[str, Any], fa: Mapping[str, Any], rel: Mapping[str, Any] 
             "| A day-ahead candidate (no morning observations) cuts false alarms, pooled | yes for the pooled scope, "
             "none of them clears the rule | " + "; ".join(day_ahead) + " |"
         )
+    cluster = _stem("frontier_r2_cluster")
+    if cluster is not None and _have(cluster["results"], "C8cl"):
+        cf = cluster["results"]
+        pooled_key, omaa_key = f"ALL8|lead1|{POOLED}", f"OMAA|lead1|{POOLED}"
+
+        def both(key: str, m: str) -> str:
+            return f"{_cell(cf, key, m, 'd_pod_bal')} / {_cell(cf, key, m, 'd_pod_prot')}"
+
+        bal_ok = _ci(cf, pooled_key, "C8cl", "d_pod_bal")[0] > 0
+        prot_ok = _ci(cf, pooled_key, "C8cl", "d_pod_prot")[0] > 0
+        verdict = "yes at both budgets" if bal_ok and prot_ok else "see the numbers"
+        if bal_ok and prot_ok and _ci(cf, pooled_key, "C8cl", "d_pod_prot")[0] < 0.002:
+            verdict = "yes at both budgets, but the protective interval starts at zero"
+        if bal_ok and not prot_ok:
+            verdict = "yes at the balanced budget, not established at the protective one"
+        rows.append(
+            f"| {MORNING}, at an airport the model was not trained on (with that site's own morning observations), C8 "
+            f"beats a threshold on the raw forecast, 8 airports pooled | {verdict} | C8: {both(pooled_key, 'C8cl')}; "
+            f"the same check gave C1 {both(pooled_key, 'C1cl')} and C3 {both(pooled_key, 'C3cl')} (worse than the raw "
+            f"forecast); at OMAA as a new site C8 is {both(omaa_key, 'C8cl')}; not run for the C9b blend |"
+        )
     if rel is not None:
         qual = [n for n, e in rel["candidates"].items() if e.get("qualifies")]
         rows.append(
@@ -623,6 +670,9 @@ def round2_lines(tag: str, n_tried: int, round2_ledger: Sequence[Mapping[str, An
         "### R5.4 C10 (C8 plus AIFS features), two folds",
         "",
         *_c10_lines(rel),
+        "### R5.5 New airports (regime (c)): leave one cluster out, C8 against C1 and C3",
+        "",
+        *_cluster_lines(),
         "## R6. Calibration (ECE, Brier in parentheses), lead 1",
         "",
     ]
@@ -685,8 +735,9 @@ def round2_lines(tag: str, n_tried: int, round2_ledger: Sequence[Mapping[str, An
         "- Nothing was wired into `serving_path`, the replay or the website; v1 stays the released model. Stage D "
         "prepared files only (section R9): no release, no website change, no change under `backend/models`.",
         "- No registered thresholds for a v2 policy: the development scoreboard reuses v1's thetas, un-retuned.",
-        "- No new-airport check (regime (c)) for the C8 family; round 1's check of C3 was worse than the raw forecast "
-        "at held-out airports, so a claim beyond the eight airports is not supported.",
+        "- The new-airport check (regime (c)) of C8 ran after the release verdict (section R5.5; it is not a candidate "
+        "and is not counted); it was not run for the C9b blend, and a claim beyond the eight airports needs its own "
+        "registered check.",
         "- No serving fallback test and no measurement of 500 samples with parallel TWL solves in the serving path "
         "(the 500-sample variants fail clause (d) as measured, in one process).",
         "- No candidate beyond Amendment 3's list was run; the single-window and per-feature ablations of C8 were not "

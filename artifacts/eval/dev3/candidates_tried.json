@@ -596,5 +596,20 @@
   "note": "equal-weight empirical-CDF rank average of C8 and C0W, nested out-of-fold isotonic probability",
   "recorded_at": "2026-11-19T11:31:52.188768+00:00",
   "variant": "blend-C8-c0w"
+ },
+ {
+  "candidate": "C8",
+  "counted_in_N": false,
+  "digest": "6952cf2b",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C8/C8cl-leave-one-cluster-out",
+  "kind": "regime-c",
+  "note": "regime (c) check of C8, six clusters x three folds",
+  "recorded_at": "2026-11-19T11:54:05.876809+00:00",
+  "variant": "C8cl-leave-one-cluster-out"
  }
 ]
