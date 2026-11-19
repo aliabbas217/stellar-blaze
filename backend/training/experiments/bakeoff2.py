@@ -406,6 +406,134 @@ def _cluster_lines() -> list[str]:
     return lines
 
 
+_POSTHOC_METHODS: Final = (("C9b_raw", "C9b"), ("C8", "C8"), ("C0N", "C0N (no model)"))
+_AIRPORTS: Final = ("OMAA", "OMAD", "OMAL", "OMDB", "OMDW", "OMFJ", "OMRK", "OMSJ")
+
+
+def _vs(f: Mapping[str, Any], key: str, m: str, ref: str, level: str) -> tuple[float, float, float]:
+    """POD difference of ``m`` against ``ref`` at C0's budget ``level`` (``bal`` or ``prot``): point, lo, hi."""
+    if ref == "C0":
+        return _pt(f, key, m, f"d_pod_{level}"), *_ci(f, key, m, f"d_pod_{level}")
+    d = f[key]["diff"][ref][m]
+    return float(d[f"pod_{level}"]), float(d[f"pod_{level}_lo"]), float(d[f"pod_{level}_hi"])
+
+
+def _fa_vs(f: Mapping[str, Any], key: str, m: str, ref: str, level: str) -> tuple[float, float, float]:
+    """Relative false-alarm-hour reduction of ``m`` against ``ref`` at POD 0.``level``: point, lo, hi."""
+    stat = f"fa_rel{level}" if ref == "C0" else f"fa_rel{level}_vs_{ref}"
+    return _pt(f, key, m, stat), *_ci(f, key, m, stat)
+
+
+def _posthoc_lines() -> list[str]:
+    """R5.6, post hoc and descriptive: per airport and summer, without Fujairah, OMAA alone; the plain sentence."""
+    doc = _stem("frontier_posthoc_airports")
+    if doc is None:
+        return ["The post hoc per-airport addendum was not run (no `frontier_posthoc_airports`).", ""]
+    f = doc["results"]
+    pooled = POOLED
+    all8, no_fj, omaa = (f"{scope}|lead1|{pooled}" for scope in ("ALL8", "NO_OMFJ", "OMAA"))
+    c9 = "C9b_raw"
+    bal0, prot0 = _vs(f, no_fj, c9, "C0", "bal"), _vs(f, no_fj, c9, "C0", "prot")
+    bal_w, prot_w = _vs(f, no_fj, c9, "C0W", "bal"), _vs(f, no_fj, c9, "C0W", "prot")
+    fa80, fa90 = _fa_vs(f, no_fj, c9, "C0", "80"), _fa_vs(f, no_fj, c9, "C0", "90")
+    fa80_all, fa90_all = _fa_vs(f, all8, c9, "C0", "80"), _fa_vs(f, all8, c9, "C0", "90")
+    survives = bal0[1] > 0 and prot0[1] > 0
+    survives_w = bal_w[1] > 0 and prot_w[1] > 0
+    n0 = (_vs(f, no_fj, "C0N", "C0", "bal"), _vs(f, no_fj, "C0N", "C0", "prot"))
+
+    def red(v: tuple[float, float, float]) -> str:
+        return f"{v[0] * 100:.0f}% [{v[1] * 100:.0f}%, {v[2] * 100:.0f}%]"
+
+    per_airport = {
+        st: (
+            _vs(f, f"ST:{st}|lead1|{pooled}", c9, "C0", "bal")[0],
+            _vs(f, f"ST:{st}|lead1|{pooled}", c9, "C0", "prot")[0],
+        )
+        for st in _AIRPORTS
+    }
+    bal_positive = sum(1 for b_, _ in per_airport.values() if b_ > 0)
+    prot_positive = sum(1 for _, p_ in per_airport.values() if p_ > 0)
+    not_prot = [st for st, (_, p_) in per_airport.items() if p_ <= 0]
+    share = (fa80[0] / fa80_all[0] * 100, fa90[0] / fa90_all[0] * 100)
+    not_above = ", ".join(not_prot) or "none"
+    sentence = (
+        f"**Does the C9b gain survive without Fujairah? {'Yes' if survives else 'No'}.** "
+        "Over the seven airports without OMFJ (three summers, lead 1) C9b's POD minus C0 at matched false-alarm "
+        f"hours is {_iv(*bal0)} at the balanced budget and {_iv(*prot0)} at the protective one "
+        f"({'both intervals above zero' if survives else 'an interval includes zero'}), and against C0W "
+        f"{_iv(*bal_w)} and {_iv(*prot_w)} ({'both above zero' if survives_w else 'an interval includes zero'}); "
+        f"the false-alarm hours needed for POD 0.80 and 0.90 fall by {red(fa80)} and {red(fa90)} against C0, "
+        f"{share[0]:.0f}% and {share[1]:.0f}% of the eight-airport figures ({red(fa80_all)} and {red(fa90_all)}), "
+        "so Fujairah carries part of the pooled gain but not all of it. "
+        f"Alone, C9b is above C0 at the balanced budget at {bal_positive} of the 8 airports and at the protective "
+        f"budget at {prot_positive} of 8 (not above zero at: {not_above}; point estimates, three summers pooled; "
+        "R5.6.3). The no-ML rule C0N behaves differently: "
+        f"{n0[0][0]:+.3f} and {n0[1][0]:+.3f} against C0 over the seven airports (eight airports: "
+        f"{_pt(f, all8, 'C0N', 'd_pod_bal'):+.3f} and {_pt(f, all8, 'C0N', 'd_pod_prot'):+.3f}), that is, the "
+        "morning-error rule gains nothing without Fujairah."
+    )
+    lines = [
+        "Post hoc and descriptive, requested after the verdict: not a candidate, not counted in N, no gate changed. "
+        "Lead 1; methods C9b (its ranking `C9b_raw`), C8 and C0N; each against C0 and against C0W. The budgets stay "
+        "C0's (balanced: C0's false-alarm hours at margin 7; protective: where C0 reaches POD 0.90), so the difference "
+        "against C0W is C0W's POD read at those same budgets. Source: `frontier_posthoc_airports`.",
+        "",
+        sentence,
+        "",
+        "### R5.6.1 Seven airports without Fujairah, OMAA alone, and all eight (three summers pooled)",
+        "",
+        "POD difference at the balanced and the protective budget (paired 95% interval), and the relative reduction of "
+        "the false-alarm hours needed for POD 0.80 and 0.90 (paired 95% interval; positive = fewer false alarms).",
+        "",
+        "| Scope | Method | vs | POD diff, balanced | POD diff, protective | FA reduction at POD 0.80 | at POD 0.90 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for key, label in ((all8, "8 airports"), (no_fj, "7 airports without OMFJ"), (omaa, "OMAA alone")):
+        for m, name in _POSTHOC_METHODS:
+            for ref in ("C0", "C0W"):
+                lines.append(
+                    f"| {label} | {name} | {ref} | {_iv(*_vs(f, key, m, ref, 'bal'))} | "
+                    f"{_iv(*_vs(f, key, m, ref, 'prot'))} | {_pct(*_fa_vs(f, key, m, ref, '80'))} | "
+                    f"{_pct(*_fa_vs(f, key, m, ref, '90'))} |"
+                )
+    lines += [
+        "",
+        "### R5.6.2 Seven airports without Fujairah, by summer (POD minus C0, balanced / protective, paired interval)",
+        "",
+        "| Method | 2024 | 2025 | 2026 | 2024+2025+2026 |",
+        "|---|---|---|---|---|",
+    ]
+    for m, name in _POSTHOC_METHODS:
+        cells = []
+        for summers in ("2024", "2025", "2026", pooled):
+            k = f"NO_OMFJ|lead1|{summers}"
+            cells.append(f"{_cell(f, k, m, 'd_pod_bal')}<br>{_cell(f, k, m, 'd_pod_prot')}")
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        "### R5.6.3 Every airport by summer (point estimates: POD minus the reference, balanced / protective; same "
+        "layout as round 1's section 5.1)",
+        "",
+    ]
+    for m, name in _POSTHOC_METHODS:
+        for ref in ("C0", "C0W"):
+            lines += [
+                f"**{name} against {ref}**",
+                "",
+                "| Airport | 2024 | 2025 | 2026 | pooled |",
+                "|---|---|---|---|---|",
+            ]
+            for st in _AIRPORTS:
+                cells = []
+                for summers in ("2024", "2025", "2026", pooled):
+                    bal = _vs(f, f"ST:{st}|lead1|{summers}", m, ref, "bal")[0]
+                    prot = _vs(f, f"ST:{st}|lead1|{summers}", m, ref, "prot")[0]
+                    cells.append(f"{bal:+.3f} / {prot:+.3f}")
+                lines.append(f"| {st} | " + " | ".join(cells) + " |")
+            lines.append("")
+    return lines
+
+
 def _stage_d_lines() -> list[str]:
     """Stage D: the candidate directory (manifest) and the development scoreboard against the committed v1 board."""
     root = OUT_DIR / "v2_candidate"
@@ -673,6 +801,9 @@ def round2_lines(tag: str, n_tried: int, round2_ledger: Sequence[Mapping[str, An
         "### R5.5 New airports (regime (c)): leave one cluster out, C8 against C1 and C3",
         "",
         *_cluster_lines(),
+        "### R5.6 Does the gain survive without Fujairah? (post hoc, descriptive)",
+        "",
+        *_posthoc_lines(),
         "## R6. Calibration (ECE, Brier in parentheses), lead 1",
         "",
     ]

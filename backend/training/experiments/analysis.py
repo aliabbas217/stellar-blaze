@@ -104,6 +104,7 @@ def _summarize(
     seg: Mapping[str, tuple[int, int, int]],
     bal_index: int,
     ops: Mapping[str, Mapping[str, int]],
+    rel_refs: Sequence[str] = (),
 ) -> dict[str, float]:
     pos, neg = float(sums[0]), float(sums[1])
     ref_start, _, _ = seg[REFERENCE]
@@ -148,6 +149,12 @@ def _summarize(
             ref_pod_there = pod_at_fa(ref_fa, ref_pod, float(fa[at]))
             out[f"{name}:op_{label}:c0_pod_same_fa"] = ref_pod_there
             out[f"{name}:op_{label}:d_pod_vs_c0"] = float(pod[at]) - ref_pod_there
+    for name in seg:  # relative false-alarm reduction against any other reference method of the run (post hoc tables)
+        for ref in rel_refs:
+            for level in ("80", "90"):
+                out[f"{name}:fa_rel{level}_vs_{ref}"] = _relative_reduction(
+                    out[f"{name}:fa_pod{level}"], out[f"{ref}:fa_pod{level}"]
+                )
     return out
 
 
@@ -161,6 +168,7 @@ def analyse(
     seed: int = BOOTSTRAP_SEED,
     max_points: int = 400,
     operating_points: Mapping[str, Mapping[str, float]] | None = None,
+    rel_refs: Sequence[str] = (),
 ) -> dict[str, object]:
     """Frontier statistics and paired intervals of ``methods`` on ``frame`` for one scope, lead and set of summers.
 
@@ -221,12 +229,12 @@ def analyse(
         m: {label: int(np.flatnonzero(curves[m].thresholds == value)[0]) for label, value in points.items()}
         for m, points in named.items()
     }
-    point = _summarize(matrix.sum(axis=0), seg, bal_index, ops)
+    point = _summarize(matrix.sum(axis=0), seg, bal_index, ops, rel_refs)
     resampler = BlockResampler(
         [season_length(s) for s in order], block_days=BOOTSTRAP_BLOCK_DAYS, n_boot=n_boot, seed=seed
     )
     sums = resampler.sums(matrix)
-    reps = [_summarize(sums[b], seg, bal_index, ops) for b in range(n_boot)]
+    reps = [_summarize(sums[b], seg, bal_index, ops, rel_refs) for b in range(n_boot)]
     keys = list(point)
     table = {k: np.array([r[k] for r in reps]) for k in keys}
     ci = {k: percentile_interval(table[k]) for k in keys}

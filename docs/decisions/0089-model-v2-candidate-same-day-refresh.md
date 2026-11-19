@@ -43,6 +43,7 @@ Recommend **option 2 as preparation, with option 4 as the gate for any release o
 ## Consequences
 - **If adopted later:** one new input (the morning's hourly observations, binned as the training truth) and one new join per request; the zone engine, ruleset and margin are untouched; a v2 policy needs its own registered thresholds (the development scoreboard reuses v1's thetas 0.30 and 0.45 un-retuned: at OMAA 2026, lead 1, P3 protective 27.5 missed / 198.0 false-alarm hours against v1's 45.5 / 183.5, P3 balanced 62.5 / 91.5 against 96.5 / 73.5; P0 to P2 equal the committed v1 board exactly; this is not a same-detection comparison, the frontier tables are).
 - **Cost of being wrong:** the gain at OMAA rests on 3 site-summers and the interval at the protective budget is [0.002, 0.032]; the pooled gain is eight airports, about 4.4 independent sites; the morning's observations may be absent in production more often than in the gold data (4 station-days of 3,336, 0.12%).
+- Without Fujairah the C9b gain survives at about 60% of its size (post hoc, bake-off section R5.6).
 - The model card inside the candidate directory was written before the new-airport check ran and says it was not run; the directory is hash-locked and is not rewritten (a model id is never overwritten); the check's numbers are in bake-off section R5.5 and above.
 - A day-ahead result stays untouched: the day-ahead candidates (C3@500, C9a) cut false alarms by 17% to 18% and 14% to 17% pooled, fail OMAA or clause (b) or (d), and are not proposed.
 
