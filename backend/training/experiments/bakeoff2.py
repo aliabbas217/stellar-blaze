@@ -380,6 +380,52 @@ def _against_lines(doc: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _stage_d_lines() -> list[str]:
+    """Stage D: the candidate directory (manifest) and the development scoreboard against the committed v1 board."""
+    root = OUT_DIR / "v2_candidate"
+    manifests = sorted(root.glob("*/manifest.json")) if root.exists() else []
+    board = _json("policy_scoreboard.v2.json")
+    checks = _json("policy_scoreboard.v2.checks.json")
+    if not manifests or board is None:
+        return ["Stage D was not run (no candidate directory or no development scoreboard).", ""]
+    manifest = json.loads(manifests[0].read_text(encoding="utf-8"))
+    committed = json.loads((REPO_ROOT / "artifacts" / "eval" / "2026" / "policy_scoreboard.json").read_text("utf-8"))
+    lines = [
+        f"Candidate directory `artifacts/eval/dev3/v2_candidate/{manifest['model_id']}/` ({len(manifest['files'])} "
+        f"hashed files, manifest `manifest.json`, git `{manifest['git_sha'][:7]}`, training config "
+        f"`{manifest['training_config_path']}` SHA-256 `{manifest['training_config_sha256'][:12]}`). A NEW model id; "
+        "v1 is untouched; the directory is outside `backend/models` on purpose. Fitted on 2024-2026 (it has seen 2026: "
+        "no test number may be attached to it).",
+        "",
+        f"Development scoreboard `policy_scoreboard.v2.json` (the repo's `warnings_scoreboard`; OMAA, 2026, the "
+        f"leave-one-summer-out fold with training summers 2024 and 2025; C9b's calibrated probability as the P3 share; "
+        f"v1's registered thetas {board['theta_protect']} and {board['theta_balanced']}, not re-tuned). Label: "
+        f"{board['evaluation_label']}.",
+        "",
+        "| Lead | Policy | v2 candidate: missed / false-alarm hours | v1 committed: missed / false-alarm hours |",
+        "|---|---|---|---|",
+    ]
+    for lead in (1, 2, 3):
+        mine = next(r for r in board["leads"] if r["lead_days"] == lead)
+        theirs = next(r for r in committed["leads"] if r["lead_days"] == lead)
+        for row in mine["rows"]:
+            other = next(r for r in theirs["rows"] if r["policy"] == row["policy"])
+            lines.append(
+                f"| {lead} | {row['policy']} | {row['missed_danger_hours']['value']:.1f} / "
+                f"{row['false_alarm_hours']['value']:.1f} | {other['missed_danger_hours']['value']:.1f} / "
+                f"{other['false_alarm_hours']['value']:.1f} |"
+            )
+    lines += [
+        "",
+        f"P0 to P2 are the raw forecast's and must equal the committed v1 board exactly: "
+        f"{'they do' if checks and checks['p0_p2_equal_to_committed_v1_board'] else 'THEY DO NOT'} "
+        "(`policy_scoreboard.v2.checks.json`). P3 at v1's thetas is a different operating point from v1's: this "
+        "table is not a same-detection comparison; the false-alarm tables above are.",
+        "",
+    ]
+    return lines
+
+
 def _c10_lines(rel: Mapping[str, Any] | None) -> list[str]:
     """C10 (C8 plus AIFS), folds 2025 and 2026 only: POD against C0 per summer and pooled, and the two-fold reading."""
     doc = _stem("frontier_r2_c10")
@@ -464,6 +510,27 @@ def _claims(f: Mapping[str, Any], fa: Mapping[str, Any], rel: Mapping[str, Any] 
                 f"{'yes' if o80[1] > 0 and o90[1] > 0 else '**not established**'} | POD 0.80 {_pct(*o80)}, POD 0.90 "
                 f"{_pct(*o90)} against C0 |"
             )
+    for m, title in (("C9b_raw", "the C9b blend (C8 with the raw WBGT)"), ("C8@500", "C8 at 500 samples")):
+        cells = []
+        for scope, name in (("ALL8", "8 airports"), ("OMAA", "OMAA")):
+            r80, r90 = _rel(fa, scope, "80", m), _rel(fa, scope, "90", m)
+            if r80 and r90:
+                cells.append(f"{name}: POD 0.80 {_pct(*r80)}, POD 0.90 {_pct(*r90)}")
+        if cells:
+            rows.append(
+                f"| {MORNING}, {title} cuts false-alarm hours against C0 | see the numbers | " + "; ".join(cells) + " |"
+            )
+    day_ahead = []
+    for m, title in (("C3@500", "C3 at 500 samples"), ("C9a_raw", "C9a blend (C3 with the raw WBGT)")):
+        r80, r90 = _rel(fa, "ALL8", "80", m), _rel(fa, "ALL8", "90", m)
+        o80, o90 = _rel(fa, "OMAA", "80", m), _rel(fa, "OMAA", "90", m)
+        if r80 and r90 and o80 and o90:
+            day_ahead.append(f"{title}: 8 airports {_pct(*r80)} / {_pct(*r90)}, OMAA {_pct(*o80)} / {_pct(*o90)}")
+    if day_ahead:
+        rows.append(
+            "| A day-ahead candidate (no morning observations) cuts false alarms, pooled | yes for the pooled scope, "
+            "none of them clears the rule | " + "; ".join(day_ahead) + " |"
+        )
     if rel is not None:
         qual = [n for n, e in rel["candidates"].items() if e.get("qualifies")]
         rows.append(
@@ -606,14 +673,26 @@ def round2_lines(tag: str, n_tried: int, round2_ledger: Sequence[Mapping[str, An
         "## R8. Latency of 500 samples (release clause d)",
         "",
         *_latency_lines(lat),
-        "## R9. Claims table, round 2",
+        "## R9. Stage D: release preparation (only the candidate that cleared the rule)",
+        "",
+        *_stage_d_lines(),
+        "## R10. Claims table, round 2",
         "",
         *(_claims(f, fa, rel, n_tried) if fa is not None else ["Not computed."]),
-        "## R10. What was not done in round 2",
+        "## R11. What was not done in round 2",
         "",
         "- The prospective test (summer 2027) and any claim about it.",
-        "- Nothing was wired into `serving_path`, the replay or the website; v1 stays the released model.",
-        "- Stage D (release preparation) only runs if a candidate clears the whole rule; see section R4 for who did.",
+        "- Nothing was wired into `serving_path`, the replay or the website; v1 stays the released model. Stage D "
+        "prepared files only (section R9): no release, no website change, no change under `backend/models`.",
+        "- No registered thresholds for a v2 policy: the development scoreboard reuses v1's thetas, un-retuned.",
+        "- No new-airport check (regime (c)) for the C8 family; round 1's check of C3 was worse than the raw forecast "
+        "at held-out airports, so a claim beyond the eight airports is not supported.",
+        "- No serving fallback test and no measurement of 500 samples with parallel TWL solves in the serving path "
+        "(the 500-sample variants fail clause (d) as measured, in one process).",
+        "- No candidate beyond Amendment 3's list was run; the single-window and per-feature ablations of C8 were not "
+        "run (the plan allowed no other candidate without a dated Amendment 3b).",
+        "- Interim reports written while the runs were in progress (`r2_c8`, `r2_s1`, `r2_c9a`, `r2_c9b`, `r2_n500`) "
+        "were superseded by `round2` (identical numbers for the methods they share) and are not committed.",
         "",
     ]
     return lines

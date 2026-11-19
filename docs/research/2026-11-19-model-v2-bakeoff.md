@@ -372,3 +372,356 @@ Each cell: POD minus C0's POD at the balanced and the protective false-alarm bud
 - A direct WBGT quantile model (optional in C4) was not run; single-window C3 variants only if listed in section 1.
 - Site sensors: C3's recent-error features are the structural change the data support; a pilot site with its own sensor would give them at a new site.
 - More summers: three summers are about 4.4 independent airports each; per-airport results rest on one site and are noisy.
+
+# Round 2: cutting the false alarms (plan Amendment 3)
+
+> **Label that travels with every number in this part: development, leave-one-summer-out; not pre-registered; 23 candidates tried** (14 in round 1, plus the round-2 variants listed in section R1; a pass of the rule is necessary for the website, not sufficient for any claim about summer 2027).
+
+Written after round 1; the rule is unchanged (OMAA safeguard included). Candidates, availability rule and guards were fixed in Amendment 3 (commit `0ca80bb`) before any round-2 score existed. C8, C8@500, C8+S1 and C9b use the morning's observations: wording "using the morning's observations (a same-day refresh at about 10:00 local)".
+
+## R0. The straight answer
+
+- **H-A, the morning's observations carry the day's forecast error: supported** (8 airports pooled, lead 1, three summers; rule of Amendment 3: C8 above C0 and above C3 with the paired interval above zero at both budgets, and above C0N by more than C0N's own gain). C8 minus C0: +0.072 [+0.055, +0.088] balanced, +0.038 [+0.029, +0.044] protective (interval above zero at both); C8 minus C3: +0.033 [+0.022, +0.044], +0.010 [+0.005, +0.015] (above zero at both); C0N minus C0: +0.017, +0.013 and C8 minus C0N: +0.054 [+0.040, +0.070], +0.024 [+0.017, +0.033] (C8 beats C0N by more than C0N gains over C0). At OMAA (three summers, lead 1) C8 minus C0 is +0.048 [+0.016, +0.082] balanced and -0.001 [-0.018, +0.023] protective; C0N is +0.019 and -0.007. In false-alarm hours: C8, 8 airports: POD 0.80: 797 h per summer [689, 914] (+24% [+18%, +29%] reduction against C0, negative = more); POD 0.90: 1409 h per summer [1268, 1544] (+21% [+17%, +25%] reduction against C0, negative = more). C8, OMAA: POD 0.80: 142 h per summer [111, 175] (+2% [-11%, +16%] reduction against C0, negative = more); POD 0.90: 231 h per summer [189, 270] (-0% [-10%, +13%] reduction against C0, negative = more). C0N, 8 airports: POD 0.80: 976 h per summer [857, 1103] (+7% [+2%, +12%] reduction against C0, negative = more); POD 0.90: 1674 h per summer [1503, 1843] (+7% [+2%, +11%] reduction against C0, negative = more). C8 against C0N, the fair comparator (same observations, no model), 8 airports, false-alarm hours per summer: POD 0.80 -178.5 [-227.9, -126.1] h; POD 0.90 -265.6 [-347.7, -180.1] h. All of this is using the morning's observations (a same-day refresh at about 10:00 local); C0N, a rule with no model, is what that information buys by itself.
+- **H-B, near misses and timing slips (D1, C0's false-alarm hours, lead 1, three summers pooled):** ALL8 balanced: 44% within 10 W/m2 of the High edge, 29% more than 20 W/m2 above it, 54% within one hour of a true danger hour, 14% isolated, 49% at 06-08 UTC; ALL8 protective: 31% within 10 W/m2 of the High edge, 43% more than 20 W/m2 above it, 43% within one hour of a true danger hour, 7% isolated, 42% at 06-08 UTC; OMAA balanced: 39% within 10 W/m2 of the High edge, 32% more than 20 W/m2 above it, 43% within one hour of a true danger hour, 15% isolated, 64% at 06-08 UTC; OMAA protective: 30% within 10 W/m2 of the High edge, 41% more than 20 W/m2 above it, 37% within one hour of a true danger hour, 10% isolated, 51% at 06-08 UTC. Reading: see the D1 table; the shares, not a verdict, are the finding.
+- **H-C, hourly flicker (S1; 8 airports pooled, lead 1; negative is fewer false alarms):** C0 smoothed (S1) minus C0: false-alarm hours per summer at POD 0.80 +69.4 [+31.9, +94.8], at POD 0.90 +68.5 [+10.0, +125.2] (no cut established); C3 smoothed (S1) minus C3: false-alarm hours per summer at POD 0.80 +18.0 [-19.5, +50.4], at POD 0.90 +8.8 [-49.9, +60.4] (no cut established); C8 smoothed (S1) minus C8: false-alarm hours per summer at POD 0.80 +19.1 [-9.1, +46.8], at POD 0.90 +38.4 [-3.4, +91.3] (no cut established).
+- **H-D, variance (500 samples; blends with the raw WBGT; 8 airports pooled, lead 1, hours per summer; negative is fewer false alarms):** C3 at 500 samples minus C3: -54.2 [-83.7, -19.1] h at POD 0.80, -56.7 [-89.2, -15.0] h at POD 0.90 per summer (a cut); C8 at 500 samples minus C8: -43.2 [-70.4, -20.8] h at POD 0.80, -52.4 [-95.9, -16.6] h at POD 0.90 per summer (a cut); C9a blend C3 + C0W (ranking) minus C3: -22.3 [-65.2, +33.4] h at POD 0.80, -47.1 [-101.3, +32.0] h at POD 0.90 per summer (no cut established); C9b blend C8 + C0W (ranking) minus C8: +48.6 [-0.6, +95.9] h at POD 0.80, +44.6 [-19.7, +99.3] h at POD 0.90 per summer (no cut established).
+
+## R1. What was run in round 2
+
+| Id | Kind | Counted in N | Folds | Note |
+|---|---|---|---|---|
+| C0+S1/s1 | candidate | yes | 2024,2025,2026 | C0 score replaced by its centered 3-hour mean over hours 06-14 UTC |
+| C10/c8-aifs | candidate | yes | 2025,2026 | C8 plus the AIFS features of C7; folds 2025 and 2026 only |
+| C3+S1/s1 | candidate | yes | 2024,2025,2026 | C3 score replaced by its centered 3-hour mean over hours 06-14 UTC |
+| C3/n500 | candidate | yes | 2024,2025,2026 | C3 (k = 3, 7, 14) with 500 joint samples instead of 50 (a serving setting) |
+| C8+S1/s1 | candidate | yes | 2024,2025,2026 | C8 score replaced by its centered 3-hour mean over hours 06-14 UTC |
+| C8/n500 | candidate | yes | 2024,2025,2026 | C8 with 500 joint samples instead of 50 (a serving setting) |
+| C8/same-day-refresh | candidate | yes | 2024,2025,2026 | C3 plus six same-day features (hours 02-05 UTC of the issue date); 50 samples |
+| C9a/blend-C3-c0w | candidate | yes | 2024,2025,2026 | equal-weight empirical-CDF rank average of C3 and C0W, nested out-of-fold isotonic probability |
+| C9b/blend-C8-c0w | candidate | yes | 2024,2025,2026 | equal-weight empirical-CDF rank average of C8 and C0W, nested out-of-fold isotonic probability |
+| C0N/reference | reference | no | 2024,2025,2026 | C0 with T, Td and wind shifted by OLS slopes times the morning's error |
+| C3/nested-single-summer | reference | no | 2024,2025,2026 | fits on one training summer scoring the other: the out-of-fold scores of the C9 blends |
+| C8/nested-single-summer | reference | no | 2024,2025,2026 | fits on one training summer scoring the other: the out-of-fold scores of the C9 blends |
+
+## R2. False-alarm hours at the same detection rate (the table asked for)
+
+**8 airports pooled, lead 1: false-alarm hours per summer** (the three-summer frontier divided by 3; 95% interval; reduction against C0 is paired, positive = fewer false-alarm hours). 23 candidates tried.
+
+| Method | at POD 0.80 | reduction vs C0 | at POD 0.90 | reduction vs C0 |
+|---|---|---|---|---|
+| C0 raw forecast | 1044.0 [913.7, 1203.7] | reference | 1790.8 [1598.1, 1971.4] | reference |
+| C0W raw WBGT | 1114.6 [951.0, 1280.2] | -7% [-12%, -0%] | 1854.0 [1673.2, 2062.2] | -4% [-8%, +0%] |
+| C0S per airport (isotonic) | 1111.9 [992.8, 1226.6] | -6% [-13%, +1%] | 1619.6 [1490.5, 1775.1] | +10% [+3%, +14%] |
+| C0N raw + morning error (no ML) | 975.6 [857.1, 1103.3] | +7% [+2%, +12%] | 1674.2 [1503.0, 1843.4] | +7% [+2%, +11%] |
+| C1 v1 refit | 955.7 [837.0, 1078.3] | +8% [+2%, +15%] | 1555.5 [1415.8, 1706.2] | +13% [+8%, +17%] |
+| C3 recent errors | 919.0 [800.8, 1044.2] | +12% [+6%, +18%] | 1531.6 [1397.8, 1667.0] | +14% [+9%, +19%] |
+| C8 same-day refresh | 797.0 [688.7, 913.5] | +24% [+18%, +29%] | 1408.6 [1268.0, 1543.5] | +21% [+17%, +25%] |
+| C3 at 500 samples | 864.8 [765.5, 979.1] | +17% [+12%, +23%] | 1474.9 [1332.8, 1629.6] | +18% [+12%, +22%] |
+| C8 at 500 samples | 753.9 [652.4, 861.1] | +28% [+23%, +33%] | 1356.2 [1201.0, 1504.0] | +24% [+20%, +29%] |
+| C0 smoothed (S1) | 1113.5 [964.3, 1254.1] | -7% [-9%, -3%] | 1859.3 [1637.5, 2075.6] | -4% [-7%, -1%] |
+| C3 smoothed (S1) | 937.0 [820.6, 1049.2] | +10% [+5%, +17%] | 1540.3 [1371.2, 1702.2] | +14% [+9%, +19%] |
+| C8 smoothed (S1) | 816.2 [713.7, 934.2] | +22% [+17%, +27%] | 1447.0 [1304.9, 1598.4] | +19% [+14%, +23%] |
+| C9a blend C3 + C0W (ranking) | 896.6 [788.6, 1031.0] | +14% [+10%, +18%] | 1484.5 [1343.0, 1651.7] | +17% [+13%, +20%] |
+| C9b blend C8 + C0W (ranking) | 845.6 [729.6, 975.7] | +19% [+15%, +23%] | 1453.2 [1290.5, 1596.4] | +19% [+16%, +22%] |
+
+**OMAA, lead 1: false-alarm hours per summer** (the three-summer frontier divided by 3; 95% interval; reduction against C0 is paired, positive = fewer false-alarm hours). 23 candidates tried.
+
+| Method | at POD 0.80 | reduction vs C0 | at POD 0.90 | reduction vs C0 |
+|---|---|---|---|---|
+| C0 raw forecast | 145.2 [119.7, 179.2] | reference | 229.8 [191.6, 275.7] | reference |
+| C0W raw WBGT | 146.9 [116.5, 178.3] | -1% [-13%, +11%] | 233.9 [189.3, 273.5] | -2% [-10%, +10%] |
+| C0S per airport (isotonic) | 166.5 [128.9, 195.2] | -15% [-20%, -2%] | 263.2 [203.6, 302.2] | -15% [-21%, -3%] |
+| C0N raw + morning error (no ML) | 141.5 [115.5, 177.6] | +3% [-13%, +12%] | 236.0 [203.1, 275.3] | -3% [-13%, +8%] |
+| C1 v1 refit | 181.3 [141.7, 213.8] | -25% [-37%, -9%] | 270.9 [237.6, 315.3] | -18% [-32%, -6%] |
+| C3 recent errors | 163.8 [131.1, 199.2] | -13% [-26%, +1%] | 255.6 [215.2, 291.3] | -11% [-22%, +2%] |
+| C8 same-day refresh | 142.5 [111.0, 175.1] | +2% [-11%, +16%] | 230.6 [188.9, 269.7] | -0% [-10%, +13%] |
+| C3 at 500 samples | 153.2 [114.5, 188.1] | -6% [-17%, +10%] | 257.2 [207.7, 295.1] | -12% [-20%, +2%] |
+| C8 at 500 samples | 138.3 [101.3, 163.5] | +5% [-4%, +23%] | 213.3 [179.2, 265.6] | +7% [-5%, +17%] |
+| C0 smoothed (S1) | 148.3 [122.5, 180.6] | -2% [-8%, +4%] | 240.5 [198.1, 282.5] | -5% [-9%, +4%] |
+| C3 smoothed (S1) | 150.4 [122.6, 190.3] | -4% [-16%, +9%] | 263.1 [218.7, 310.1] | -14% [-25%, -1%] |
+| C8 smoothed (S1) | 140.7 [103.0, 175.8] | +3% [-9%, +20%] | 234.3 [198.0, 275.6] | -2% [-14%, +11%] |
+| C9a blend C3 + C0W (ranking) | 137.7 [109.5, 168.8] | +5% [-3%, +16%] | 225.8 [179.1, 265.0] | +2% [-5%, +13%] |
+| C9b blend C8 + C0W (ranking) | 127.5 [101.1, 153.4] | +12% [+5%, +23%] | 210.8 [171.9, 253.1] | +8% [+1%, +18%] |
+
+**8 airports pooled, lead 2: false-alarm hours per summer** (the three-summer frontier divided by 3; 95% interval; reduction against C0 is paired, positive = fewer false-alarm hours). 23 candidates tried.
+
+| Method | at POD 0.80 | reduction vs C0 | at POD 0.90 | reduction vs C0 |
+|---|---|---|---|---|
+| C0 raw forecast | 1206.0 [1074.1, 1352.6] | reference | 1967.4 [1775.0, 2178.6] | reference |
+| C0W raw WBGT | 1269.3 [1116.8, 1444.5] | -5% [-11%, +0%] | 2088.3 [1880.5, 2286.9] | -6% [-10%, -1%] |
+| C0S per airport (isotonic) | 1269.9 [1138.1, 1373.5] | -5% [-10%, +2%] | 1821.7 [1684.8, 1987.8] | +7% [+1%, +13%] |
+| C0N raw + morning error (no ML) | 1095.8 [960.3, 1233.1] | +9% [+5%, +14%] | 1761.0 [1592.1, 1937.1] | +10% [+6%, +15%] |
+| C1 v1 refit | 1051.8 [946.7, 1181.3] | +13% [+8%, +18%] | 1715.8 [1569.7, 1855.3] | +13% [+8%, +18%] |
+| C3 recent errors | 1034.9 [925.6, 1159.1] | +14% [+9%, +19%] | 1662.5 [1519.6, 1811.8] | +15% [+11%, +20%] |
+| C8 same-day refresh | 903.6 [787.3, 1002.8] | +25% [+21%, +30%] | 1481.4 [1346.7, 1615.6] | +25% [+21%, +29%] |
+| C3 at 500 samples | 993.8 [860.0, 1111.4] | +18% [+13%, +24%] | 1590.4 [1433.2, 1746.5] | +19% [+14%, +24%] |
+| C8 at 500 samples | 838.5 [728.5, 958.9] | +30% [+26%, +35%] | 1401.6 [1256.9, 1550.4] | +29% [+25%, +33%] |
+| C0 smoothed (S1) | 1269.0 [1119.6, 1414.6] | -5% [-8%, -2%] | 2009.0 [1834.0, 2233.8] | -2% [-5%, +0%] |
+| C3 smoothed (S1) | 1047.6 [936.8, 1175.5] | +13% [+8%, +18%] | 1692.8 [1528.7, 1842.6] | +14% [+9%, +20%] |
+| C8 smoothed (S1) | 913.7 [805.0, 1023.7] | +24% [+20%, +29%] | 1536.2 [1377.6, 1685.7] | +22% [+18%, +27%] |
+| C9a blend C3 + C0W (ranking) | 1033.1 [913.2, 1160.5] | +14% [+10%, +19%] | 1709.9 [1549.6, 1882.1] | +13% [+10%, +17%] |
+| C9b blend C8 + C0W (ranking) | 957.6 [841.8, 1070.8] | +21% [+17%, +24%] | 1642.0 [1466.0, 1793.3] | +17% [+14%, +21%] |
+
+**OMAA, lead 2: false-alarm hours per summer** (the three-summer frontier divided by 3; 95% interval; reduction against C0 is paired, positive = fewer false-alarm hours). 23 candidates tried.
+
+| Method | at POD 0.80 | reduction vs C0 | at POD 0.90 | reduction vs C0 |
+|---|---|---|---|---|
+| C0 raw forecast | 179.3 [150.2, 209.9] | reference | 262.6 [227.4, 308.6] | reference |
+| C0W raw WBGT | 179.5 [145.6, 212.7] | -0% [-12%, +11%] | 277.2 [235.7, 316.7] | -6% [-16%, +6%] |
+| C0S per airport (isotonic) | 200.2 [164.8, 230.2] | -12% [-20%, -3%] | 301.2 [245.9, 362.4] | -15% [-29%, -3%] |
+| C0N raw + morning error (no ML) | 168.7 [147.9, 195.6] | +6% [-5%, +13%] | 261.5 [219.1, 303.6] | +0% [-10%, +13%] |
+| C1 v1 refit | 213.3 [176.2, 242.9] | -19% [-31%, -7%] | 310.8 [271.4, 354.4] | -18% [-29%, -6%] |
+| C3 recent errors | 196.4 [164.6, 222.2] | -10% [-21%, +1%] | 288.4 [248.1, 326.3] | -10% [-20%, +3%] |
+| C8 same-day refresh | 149.9 [126.3, 177.3] | +16% [+5%, +25%] | 255.3 [212.8, 294.8] | +3% [-7%, +15%] |
+| C3 at 500 samples | 180.2 [153.4, 208.4] | -0% [-12%, +9%] | 282.5 [245.1, 326.5] | -8% [-18%, +2%] |
+| C8 at 500 samples | 140.9 [117.9, 171.3] | +21% [+10%, +31%] | 235.8 [199.8, 281.5] | +10% [+0%, +21%] |
+| C0 smoothed (S1) | 179.8 [151.7, 211.5] | -0% [-6%, +5%] | 268.4 [237.0, 314.0] | -2% [-9%, +3%] |
+| C3 smoothed (S1) | 193.1 [160.4, 226.7] | -8% [-19%, +3%] | 289.2 [247.7, 337.4] | -10% [-21%, +2%] |
+| C8 smoothed (S1) | 152.0 [124.7, 185.2] | +15% [+3%, +26%] | 251.5 [207.8, 301.1] | +4% [-7%, +16%] |
+| C9a blend C3 + C0W (ranking) | 167.6 [137.7, 194.8] | +7% [-2%, +15%] | 258.8 [224.1, 299.9] | +1% [-7%, +10%] |
+| C9b blend C8 + C0W (ranking) | 144.8 [116.4, 174.8] | +19% [+10%, +28%] | 243.7 [205.8, 276.4] | +7% [+1%, +16%] |
+
+## R3. Where the false-alarm hours come from (D1)
+
+Lead 1, three summers pooled; each method read at the loosest threshold whose false-alarm hours do not exceed the budget. Shares are of the false-alarm hours (ban-weighted).
+
+| Scope, budget | Method | FA hours | POD | within 10 W/m2 of the edge | above 20 W/m2 | isolated (run 1) | within 1 h of a danger hour | on days without danger | at 06-08 UTC |
+|---|---|---|---|---|---|---|---|---|---|
+| ALL8, balanced (1767.5 h) | C0 raw forecast | 1767.5 | 0.672 | 44% | 29% | 14% | 54% | 17% | 49% |
+| ALL8, balanced (1767.5 h) | C0N raw + morning error (no ML) | 1767.0 | 0.689 | 42% | 32% | 13% | 53% | 16% | 45% |
+| ALL8, balanced (1767.5 h) | C0W raw WBGT | 1767.5 | 0.669 | 41% | 32% | 13% | 53% | 13% | 39% |
+| ALL8, balanced (1767.5 h) | C1 v1 refit | 1627.0 | 0.689 | 46% | 25% | 21% | 52% | 16% | 51% |
+| ALL8, balanced (1767.5 h) | C3 recent errors | 1701.0 | 0.704 | 45% | 26% | 19% | 52% | 16% | 53% |
+| ALL8, balanced (1767.5 h) | C8 same-day refresh | 1652.0 | 0.730 | 47% | 26% | 20% | 53% | 16% | 47% |
+| ALL8, protective (5380.5 h) | C0 raw forecast | 5380.5 | 0.900 | 31% | 43% | 7% | 43% | 22% | 42% |
+| ALL8, protective (5380.5 h) | C0N raw + morning error (no ML) | 5380.5 | 0.913 | 30% | 43% | 7% | 43% | 21% | 40% |
+| ALL8, protective (5380.5 h) | C0W raw WBGT | 5380.0 | 0.892 | 29% | 44% | 5% | 44% | 18% | 35% |
+| ALL8, protective (5380.5 h) | C1 v1 refit | 5131.5 | 0.917 | 31% | 43% | 8% | 42% | 24% | 46% |
+| ALL8, protective (5380.5 h) | C3 recent errors | 5229.0 | 0.924 | 31% | 43% | 8% | 42% | 24% | 47% |
+| ALL8, protective (5380.5 h) | C8 same-day refresh | 5054.0 | 0.928 | 32% | 41% | 8% | 43% | 23% | 41% |
+| OMAA, balanced (267.0 h) | C0 raw forecast | 267.0 | 0.662 | 39% | 32% | 15% | 43% | 29% | 64% |
+| OMAA, balanced (267.0 h) | C0N raw + morning error (no ML) | 266.5 | 0.679 | 40% | 32% | 15% | 43% | 31% | 58% |
+| OMAA, balanced (267.0 h) | C0W raw WBGT | 266.5 | 0.682 | 44% | 28% | 17% | 45% | 25% | 49% |
+| OMAA, balanced (267.0 h) | C1 v1 refit | 237.0 | 0.644 | 39% | 26% | 29% | 41% | 31% | 64% |
+| OMAA, balanced (267.0 h) | C3 recent errors | 241.5 | 0.672 | 42% | 24% | 28% | 42% | 28% | 60% |
+| OMAA, balanced (267.0 h) | C8 same-day refresh | 244.0 | 0.698 | 42% | 25% | 29% | 44% | 29% | 50% |
+| OMAA, protective (690.5 h) | C0 raw forecast | 690.5 | 0.901 | 30% | 41% | 10% | 37% | 34% | 51% |
+| OMAA, protective (690.5 h) | C0N raw + morning error (no ML) | 690.0 | 0.893 | 29% | 42% | 11% | 36% | 36% | 49% |
+| OMAA, protective (690.5 h) | C0W raw WBGT | 690.0 | 0.897 | 30% | 42% | 6% | 39% | 29% | 44% |
+| OMAA, protective (690.5 h) | C1 v1 refit | 662.5 | 0.849 | 29% | 43% | 10% | 32% | 39% | 54% |
+| OMAA, protective (690.5 h) | C3 recent errors | 665.5 | 0.872 | 30% | 41% | 11% | 34% | 37% | 51% |
+| OMAA, protective (690.5 h) | C8 same-day refresh | 682.5 | 0.897 | 30% | 41% | 10% | 36% | 36% | 44% |
+
+## R4. Release rule, round-2 candidates (unchanged rule, OMAA safeguard included)
+
+| Candidate | (a) POD over C0, lead 1 | (b) ECE below C1, every summer | (c) CRPS worst vs C1 | (d) | Qualifies |
+|---|---|---|---|---|---|
+| C0+S1 | a ranking rule without a probability: clause (b) is not evaluable, so it cannot qualify (plan amendment 3) | | | | no |
+| C10 | **FAILS**<br>balanced: 2025: +0.083, 2026: +0.083 (two summers) [+0.060, +0.106]; OMAA pooled +0.0404 (ok)<br>protective: 2025: +0.050, 2026: +0.044 (two summers) [+0.040, +0.053]; OMAA pooled -0.0064 (FAILS) | **FAILS**<br>2025: 0.0254 vs 0.0199, 2026: 0.0266 vs 0.0510 | -0.064 C (ok) | two folds (AIFS has no 2024 forecasts, ADR 0020); clause (d) not established (the AIFS feed is a new serving input); read as a direction, not as a release candidate | no |
+| C3 (round 1, for context) | **FAILS**<br>balanced: 3/3 summers above 0; pooled +0.039 [+0.020, +0.058]; OMAA pooled +0.0245 (ok)<br>protective: 3/3 summers above 0; pooled +0.028 [+0.018, +0.036]; OMAA pooled -0.0223 (FAILS) | **holds**<br>2024: 0.0385 vs 0.0609, 2025: 0.0168 vs 0.0199, 2026: 0.0461 vs 0.0510 | +0.021 C (ok) | **holds**: 50 joint samples, CPU: v1 `correct` 0.122 s (98 rows), 0.487 s (686 rows) plus the TWL solve of the samples 0.528 s (98 rows), 4.109 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 0.65 s | no |
+| C3+S1 | **FAILS**<br>balanced: 2/3 summers above 0; pooled +0.031 [+0.015, +0.049]; OMAA pooled +0.0146 (ok)<br>protective: 3/3 summers above 0; pooled +0.024 [+0.016, +0.031]; OMAA pooled -0.0287 (FAILS) | **FAILS**<br>2024: 0.0295 vs 0.0609, 2025: 0.0379 vs 0.0199, 2026: 0.0711 vs 0.0510 | +0.021 C (ok) | **holds**: 50 joint samples, CPU: v1 `correct` 0.122 s (98 rows), 0.487 s (686 rows) plus the TWL solve of the samples 0.528 s (98 rows), 4.109 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 0.65 s | no |
+| C3@500 | **FAILS**<br>balanced: 3/3 summers above 0; pooled +0.049 [+0.032, +0.067]; OMAA pooled +0.0426 (ok)<br>protective: 3/3 summers above 0; pooled +0.031 [+0.022, +0.038]; OMAA pooled -0.0174 (FAILS) | **FAILS**<br>2024: 0.0375 vs 0.0609, 2025: 0.0241 vs 0.0199, 2026: 0.0475 vs 0.0510 | +0.021 C (ok) | **FAILS**: 500 joint samples, CPU: v1 `correct` 0.425 s (98 rows), 2.655 s (686 rows) plus the TWL solve of the samples 5.441 s (98 rows), 43.140 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 5.87 s | no |
+| C8<br>using the morning's observations (a same-day refresh at about 10:00 local) | **FAILS**<br>balanced: 3/3 summers above 0; pooled +0.072 [+0.055, +0.088]; OMAA pooled +0.0478 (ok)<br>protective: 3/3 summers above 0; pooled +0.038 [+0.029, +0.044]; OMAA pooled -0.0008 (FAILS) | **holds**<br>2024: 0.0377 vs 0.0609, 2025: 0.0163 vs 0.0199, 2026: 0.0343 vs 0.0510 | -0.037 C (ok) | **holds**: 50 joint samples, CPU: v1 `correct` 0.122 s (98 rows), 0.487 s (686 rows) plus the TWL solve of the samples 0.528 s (98 rows), 4.109 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 0.65 s | no |
+| C8+S1<br>using the morning's observations (a same-day refresh at about 10:00 local) | **FAILS**<br>balanced: 3/3 summers above 0; pooled +0.066 [+0.050, +0.081]; OMAA pooled +0.0601 (ok)<br>protective: 3/3 summers above 0; pooled +0.032 [+0.024, +0.040]; OMAA pooled -0.0047 (FAILS) | **FAILS**<br>2024: 0.0304 vs 0.0609, 2025: 0.0361 vs 0.0199, 2026: 0.0558 vs 0.0510 | -0.037 C (ok) | **holds**: 50 joint samples, CPU: v1 `correct` 0.122 s (98 rows), 0.487 s (686 rows) plus the TWL solve of the samples 0.528 s (98 rows), 4.109 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 0.65 s | no |
+| C8@500<br>using the morning's observations (a same-day refresh at about 10:00 local) | **holds**<br>balanced: 3/3 summers above 0; pooled +0.077 [+0.062, +0.094]; OMAA pooled +0.0677 (ok)<br>protective: 3/3 summers above 0; pooled +0.043 [+0.036, +0.049]; OMAA pooled +0.0079 (ok) | **FAILS**<br>2024: 0.0369 vs 0.0609, 2025: 0.0218 vs 0.0199, 2026: 0.0352 vs 0.0510 | -0.037 C (ok) | **FAILS**: 500 joint samples, CPU: v1 `correct` 0.425 s (98 rows), 2.655 s (686 rows) plus the TWL solve of the samples 5.441 s (98 rows), 43.140 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 5.87 s | no |
+| C9a | **holds**<br>balanced: 3/3 summers above 0; pooled +0.041 [+0.027, +0.053]; OMAA pooled +0.0497 (ok)<br>protective: 3/3 summers above 0; pooled +0.028 [+0.022, +0.033]; OMAA pooled +0.0035 (ok) | **FAILS**<br>2024: 0.0443 vs 0.0609, 2025: 0.0139 vs 0.0199, 2026: 0.0524 vs 0.0510 | +0.021 C (ok) | **holds**: 50 joint samples, CPU: v1 `correct` 0.122 s (98 rows), 0.487 s (686 rows) plus the TWL solve of the samples 0.528 s (98 rows), 4.109 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 0.65 s | no |
+| C9b<br>using the morning's observations (a same-day refresh at about 10:00 local) | **holds**<br>balanced: 3/3 summers above 0; pooled +0.058 [+0.045, +0.071]; OMAA pooled +0.0625 (ok)<br>protective: 3/3 summers above 0; pooled +0.031 [+0.026, +0.037]; OMAA pooled +0.0172 (ok) | **holds**<br>2024: 0.0442 vs 0.0609, 2025: 0.0124 vs 0.0199, 2026: 0.0483 vs 0.0510 | -0.037 C (ok) | **holds**: 50 joint samples, CPU: v1 `correct` 0.122 s (98 rows), 0.487 s (686 rows) plus the TWL solve of the samples 0.528 s (98 rows), 4.109 s (686 rows); judged on the 98-row request against the planner's 3 s ceiling (ADR 0011); one request (98 rows) 0.65 s | YES |
+
+## R5. POD against false-alarm hours, lead 1
+
+Each cell: POD minus C0's POD at the balanced and the protective false-alarm budget, paired 95% interval.
+
+### R5.1 Eight airports
+
+| Method | 2024 | 2025 | 2026 | 2024+2025+2026 | AUC pooled |
+|---|---|---|---|---|---|
+| C0W raw WBGT | +0.014 [-0.003, +0.031]<br>-0.004 [-0.018, +0.005] | -0.012 [-0.034, +0.012]<br>-0.016 [-0.035, -0.004] | -0.004 [-0.028, +0.019]<br>-0.001 [-0.014, +0.011] | -0.003 [-0.017, +0.012]<br>-0.008 [-0.016, +0.000] | 0.873 |
+| C0S per airport (isotonic) | -0.047 [-0.062, -0.009]<br>+0.006 [-0.018, +0.026] | -0.005 [-0.016, +0.008]<br>+0.023 [+0.009, +0.038] | -0.018 [-0.030, -0.001]<br>+0.037 [+0.019, +0.049] | -0.022 [-0.030, -0.013]<br>+0.019 [+0.007, +0.025] | 0.881 |
+| C0N raw + morning error (no ML) | -0.006 [-0.030, +0.017]<br>-0.006 [-0.019, +0.008] | +0.008 [-0.024, +0.033]<br>+0.012 [-0.005, +0.025] | +0.036 [+0.016, +0.057]<br>+0.026 [+0.013, +0.036] | +0.017 [+0.003, +0.030]<br>+0.013 [+0.004, +0.019] | 0.885 |
+| C1 v1 refit | +0.007 [-0.023, +0.036]<br>+0.009 [-0.006, +0.029] | +0.042 [+0.009, +0.075]<br>+0.037 [+0.023, +0.050] | +0.063 [+0.025, +0.106]<br>+0.030 [+0.012, +0.045] | +0.034 [+0.015, +0.053]<br>+0.023 [+0.014, +0.030] | 0.895 |
+| C3 recent errors | +0.022 [-0.004, +0.049]<br>+0.011 [-0.004, +0.028] | +0.036 [+0.004, +0.071]<br>+0.041 [+0.024, +0.055] | +0.052 [+0.016, +0.095]<br>+0.028 [+0.013, +0.043] | +0.039 [+0.020, +0.058]<br>+0.028 [+0.018, +0.036] | 0.898 |
+| C8 same-day refresh | +0.057 [+0.031, +0.087]<br>+0.027 [+0.009, +0.042] | +0.076 [+0.050, +0.105]<br>+0.044 [+0.032, +0.052] | +0.081 [+0.044, +0.121]<br>+0.041 [+0.027, +0.053] | +0.072 [+0.055, +0.088]<br>+0.038 [+0.029, +0.044] | 0.909 |
+| C3 at 500 samples | +0.032 [+0.006, +0.063]<br>+0.015 [-0.001, +0.034] | +0.051 [+0.020, +0.084]<br>+0.043 [+0.029, +0.057] | +0.066 [+0.031, +0.108]<br>+0.033 [+0.014, +0.049] | +0.049 [+0.032, +0.067]<br>+0.031 [+0.022, +0.038] | 0.902 |
+| C8 at 500 samples | +0.068 [+0.043, +0.098]<br>+0.031 [+0.014, +0.049] | +0.080 [+0.049, +0.110]<br>+0.050 [+0.041, +0.059] | +0.088 [+0.055, +0.127]<br>+0.046 [+0.030, +0.059] | +0.077 [+0.062, +0.094]<br>+0.043 [+0.036, +0.049] | 0.913 |
+| C0 smoothed (S1) | -0.019 [-0.043, +0.003]<br>-0.004 [-0.015, +0.001] | -0.021 [-0.036, -0.007]<br>-0.008 [-0.017, +0.002] | -0.013 [-0.024, -0.004]<br>-0.003 [-0.015, +0.005] | -0.016 [-0.025, -0.008]<br>-0.006 [-0.011, -0.001] | 0.872 |
+| C3 smoothed (S1) | -0.003 [-0.030, +0.031]<br>+0.012 [-0.003, +0.030] | +0.028 [-0.002, +0.059]<br>+0.035 [+0.016, +0.048] | +0.055 [+0.018, +0.093]<br>+0.030 [+0.013, +0.047] | +0.031 [+0.015, +0.049]<br>+0.024 [+0.016, +0.031] | 0.897 |
+| C8 smoothed (S1) | +0.055 [+0.027, +0.085]<br>+0.020 [+0.003, +0.041] | +0.063 [+0.035, +0.090]<br>+0.038 [+0.022, +0.052] | +0.079 [+0.047, +0.113]<br>+0.040 [+0.025, +0.054] | +0.066 [+0.050, +0.081]<br>+0.032 [+0.024, +0.040] | 0.908 |
+| C9a blend C3 + C0W (ranking) | +0.022 [+0.005, +0.039]<br>+0.021 [+0.008, +0.032] | +0.028 [+0.012, +0.050]<br>+0.028 [+0.015, +0.039] | +0.046 [+0.023, +0.074]<br>+0.034 [+0.023, +0.042] | +0.041 [+0.027, +0.053]<br>+0.028 [+0.022, +0.033] | 0.900 |
+| C9a blend (isotonic) | +0.023 [+0.004, +0.041]<br>+0.020 [+0.008, +0.031] | +0.033 [+0.013, +0.051]<br>+0.026 [+0.015, +0.039] | +0.046 [+0.022, +0.074]<br>+0.034 [+0.023, +0.042] | +0.029 [+0.018, +0.042]<br>+0.022 [+0.015, +0.027] | 0.897 |
+| C9b blend C8 + C0W (ranking) | +0.047 [+0.028, +0.063]<br>+0.027 [+0.016, +0.038] | +0.049 [+0.028, +0.067]<br>+0.031 [+0.019, +0.040] | +0.059 [+0.033, +0.092]<br>+0.038 [+0.027, +0.046] | +0.058 [+0.045, +0.071]<br>+0.031 [+0.026, +0.037] | 0.906 |
+| C9b blend (isotonic) | +0.046 [+0.030, +0.064]<br>+0.028 [+0.017, +0.038] | +0.047 [+0.028, +0.066]<br>+0.029 [+0.018, +0.040] | +0.059 [+0.033, +0.090]<br>+0.035 [+0.027, +0.045] | +0.048 [+0.036, +0.062]<br>+0.029 [+0.022, +0.034] | 0.903 |
+
+### R5.2 OMAA
+
+| Method | 2024 | 2025 | 2026 | 2024+2025+2026 | AUC pooled |
+|---|---|---|---|---|---|
+| C0W raw WBGT | +0.007 [-0.066, +0.056]<br>+0.016 [-0.015, +0.055] | +0.018 [-0.038, +0.085]<br>-0.014 [-0.063, +0.030] | +0.033 [-0.032, +0.082]<br>-0.003 [-0.042, +0.038] | +0.021 [-0.015, +0.058]<br>-0.003 [-0.019, +0.022] | 0.886 |
+| C0S per airport (isotonic) | -0.004 [-0.016, +0.004]<br>-0.006 [-0.028, +0.009] | +0.001 [-0.019, +0.014]<br>-0.001 [-0.020, +0.017] | -0.004 [-0.025, +0.014]<br>+0.002 [-0.016, +0.016] | -0.009 [-0.020, +0.003]<br>-0.017 [-0.033, -0.004] | 0.867 |
+| C0N raw + morning error (no ML) | +0.018 [-0.044, +0.075]<br>-0.018 [-0.061, +0.016] | +0.027 [-0.040, +0.078]<br>-0.021 [-0.042, +0.044] | +0.000 [-0.046, +0.060]<br>+0.007 [-0.031, +0.019] | +0.019 [-0.017, +0.051]<br>-0.007 [-0.026, +0.015] | 0.883 |
+| C1 v1 refit | +0.042 [-0.013, +0.100]<br>-0.004 [-0.055, +0.020] | +0.040 [-0.036, +0.091]<br>-0.014 [-0.052, +0.028] | -0.059 [-0.134, -0.007]<br>-0.071 [-0.149, -0.003] | +0.001 [-0.029, +0.030]<br>-0.043 [-0.063, -0.015] | 0.872 |
+| C3 recent errors | +0.052 [-0.017, +0.111]<br>-0.012 [-0.051, +0.013] | +0.036 [-0.026, +0.089]<br>-0.007 [-0.056, +0.038] | -0.036 [-0.104, +0.013]<br>-0.044 [-0.119, +0.011] | +0.024 [-0.008, +0.057]<br>-0.022 [-0.044, +0.004] | 0.881 |
+| C8 same-day refresh | +0.068 [+0.013, +0.115]<br>+0.014 [-0.017, +0.042] | +0.050 [+0.004, +0.116]<br>+0.010 [-0.025, +0.044] | -0.000 [-0.073, +0.062]<br>-0.033 [-0.091, +0.017] | +0.048 [+0.016, +0.082]<br>-0.001 [-0.018, +0.023] | 0.896 |
+| C3 at 500 samples | +0.052 [-0.008, +0.115]<br>-0.022 [-0.045, +0.007] | +0.105 [+0.005, +0.148]<br>+0.008 [-0.023, +0.040] | -0.034 [-0.092, +0.028]<br>-0.022 [-0.103, +0.012] | +0.043 [-0.003, +0.080]<br>-0.017 [-0.033, +0.003] | 0.886 |
+| C8 at 500 samples | +0.061 [+0.018, +0.116]<br>+0.013 [-0.018, +0.046] | +0.135 [+0.076, +0.178]<br>+0.018 [-0.004, +0.047] | -0.014 [-0.081, +0.062]<br>-0.017 [-0.077, +0.021] | +0.068 [+0.032, +0.105]<br>+0.008 [-0.007, +0.026] | 0.902 |
+| C0 smoothed (S1) | +0.002 [-0.086, +0.041]<br>+0.000 [-0.032, +0.023] | -0.003 [-0.049, +0.040]<br>-0.019 [-0.046, +0.012] | -0.004 [-0.042, +0.031]<br>+0.013 [-0.044, +0.027] | -0.002 [-0.024, +0.021]<br>-0.009 [-0.018, +0.008] | 0.879 |
+| C3 smoothed (S1) | +0.039 [-0.030, +0.097]<br>-0.002 [-0.051, +0.011] | +0.027 [-0.044, +0.124]<br>-0.035 [-0.065, +0.018] | -0.036 [-0.094, +0.015]<br>-0.037 [-0.086, +0.013] | +0.015 [-0.020, +0.052]<br>-0.029 [-0.044, -0.003] | 0.883 |
+| C8 smoothed (S1) | +0.063 [-0.010, +0.145]<br>+0.007 [-0.024, +0.039] | +0.095 [+0.023, +0.153]<br>-0.012 [-0.038, +0.041] | +0.006 [-0.065, +0.062]<br>-0.029 [-0.090, +0.023] | +0.060 [+0.021, +0.105]<br>-0.005 [-0.026, +0.022] | 0.899 |
+| C9a blend C3 + C0W (ranking) | +0.028 [-0.009, +0.095]<br>+0.017 [-0.016, +0.042] | +0.053 [-0.005, +0.103]<br>-0.001 [-0.032, +0.031] | +0.014 [-0.037, +0.055]<br>-0.007 [-0.041, +0.032] | +0.050 [+0.018, +0.079]<br>+0.003 [-0.008, +0.025] | 0.895 |
+| C9a blend (isotonic) | +0.033 [-0.008, +0.089]<br>+0.017 [-0.013, +0.042] | +0.063 [+0.001, +0.106]<br>-0.002 [-0.032, +0.031] | +0.012 [-0.034, +0.058]<br>-0.007 [-0.040, +0.030] | +0.025 [+0.001, +0.060]<br>-0.001 [-0.017, +0.014] | 0.892 |
+| C9b blend C8 + C0W (ranking) | +0.062 [+0.022, +0.102]<br>+0.031 [-0.002, +0.054] | +0.076 [+0.019, +0.128]<br>+0.004 [-0.025, +0.037] | +0.026 [-0.026, +0.086]<br>-0.009 [-0.040, +0.032] | +0.062 [+0.035, +0.098]<br>+0.017 [+0.002, +0.032] | 0.904 |
+| C9b blend (isotonic) | +0.058 [+0.017, +0.094]<br>+0.029 [+0.000, +0.052] | +0.064 [+0.017, +0.127]<br>+0.000 [-0.026, +0.037] | +0.029 [-0.028, +0.080]<br>-0.009 [-0.037, +0.030] | +0.061 [+0.032, +0.087]<br>-0.007 [-0.015, +0.028] | 0.901 |
+
+### R5.3 Against the strongest no-AI references
+
+POD minus the reference's POD at matched false-alarm hours (balanced / protective), lead 1, three summers pooled, paired 95% intervals.
+
+| Candidate | Scope | vs C0 (rule) | vs C0W | vs C0S | vs C0N |
+|---|---|---|---|---|---|
+| C0+S1 | ALL8 | -0.016 [-0.025, -0.008] / -0.006 [-0.011, -0.001] | -0.013 [-0.029, +0.003] / +0.002 [-0.007, +0.011] | +0.006 [-0.005, +0.016] / -0.025 [-0.032, -0.011] | -0.033 [-0.047, -0.019] / -0.019 [-0.026, -0.008] |
+| C0+S1 | OMAA | -0.002 [-0.024, +0.021] / -0.009 [-0.018, +0.008] | -0.023 [-0.063, +0.014] / -0.006 [-0.024, +0.012] | +0.008 [-0.015, +0.030] / +0.009 [-0.006, +0.030] | -0.021 [-0.050, +0.017] / -0.002 [-0.019, +0.021] |
+| C3 (round 1, for context) | ALL8 | +0.039 [+0.020, +0.058] / +0.028 [+0.018, +0.036] | +0.041 [+0.019, +0.064] / +0.036 [+0.023, +0.046] | +0.061 [+0.042, +0.079] / +0.008 [+0.001, +0.018] | +0.021 [+0.002, +0.042] / +0.014 [+0.005, +0.025] |
+| C3 (round 1, for context) | OMAA | +0.024 [-0.008, +0.057] / -0.022 [-0.044, +0.004] | +0.003 [-0.038, +0.044] / -0.019 [-0.048, +0.006] | +0.034 [+0.000, +0.065] / -0.005 [-0.030, +0.025] | +0.006 [-0.030, +0.045] / -0.015 [-0.040, +0.010] |
+| C3+S1 | ALL8 | +0.031 [+0.015, +0.049] / +0.024 [+0.016, +0.031] | +0.034 [+0.012, +0.057] / +0.032 [+0.021, +0.042] | +0.053 [+0.036, +0.070] / +0.005 [-0.001, +0.014] | +0.014 [-0.006, +0.034] / +0.011 [+0.002, +0.021] |
+| C3+S1 | OMAA | +0.015 [-0.020, +0.052] / -0.029 [-0.044, -0.003] | -0.007 [-0.042, +0.033] / -0.026 [-0.048, -0.002] | +0.024 [-0.011, +0.062] / -0.011 [-0.028, +0.016] | -0.004 [-0.042, +0.041] / -0.022 [-0.047, +0.008] |
+| C3@500 | ALL8 | +0.049 [+0.032, +0.067] / +0.031 [+0.022, +0.038] | +0.052 [+0.028, +0.074] / +0.039 [+0.027, +0.049] | +0.071 [+0.055, +0.087] / +0.012 [+0.006, +0.021] | +0.032 [+0.014, +0.051] / +0.018 [+0.009, +0.028] |
+| C3@500 | OMAA | +0.043 [-0.003, +0.080] / -0.017 [-0.033, +0.003] | +0.021 [-0.023, +0.058] / -0.014 [-0.042, +0.008] | +0.052 [+0.005, +0.089] / -0.000 [-0.019, +0.021] | +0.024 [-0.024, +0.066] / -0.010 [-0.034, +0.013] |
+| C8 | ALL8 | +0.072 [+0.055, +0.088] / +0.038 [+0.029, +0.044] | +0.074 [+0.052, +0.096] / +0.046 [+0.034, +0.054] | +0.094 [+0.078, +0.108] / +0.018 [+0.011, +0.029] | +0.054 [+0.040, +0.070] / +0.024 [+0.017, +0.033] |
+| C8 | OMAA | +0.048 [+0.016, +0.082] / -0.001 [-0.018, +0.023] | +0.027 [-0.015, +0.068] / +0.002 [-0.021, +0.026] | +0.057 [+0.027, +0.090] / +0.017 [-0.004, +0.044] | +0.029 [-0.000, +0.062] / +0.006 [-0.013, +0.028] |
+| C8+S1 | ALL8 | +0.066 [+0.050, +0.081] / +0.032 [+0.024, +0.040] | +0.068 [+0.046, +0.089] / +0.040 [+0.030, +0.049] | +0.088 [+0.072, +0.102] / +0.013 [+0.006, +0.025] | +0.048 [+0.033, +0.064] / +0.019 [+0.012, +0.028] |
+| C8+S1 | OMAA | +0.060 [+0.021, +0.105] / -0.005 [-0.026, +0.022] | +0.039 [-0.004, +0.088] / -0.002 [-0.027, +0.021] | +0.070 [+0.030, +0.115] / +0.013 [-0.013, +0.041] | +0.041 [+0.006, +0.083] / +0.002 [-0.019, +0.024] |
+| C8@500 | ALL8 | +0.077 [+0.062, +0.094] / +0.043 [+0.036, +0.049] | +0.080 [+0.059, +0.102] / +0.051 [+0.040, +0.059] | +0.099 [+0.084, +0.115] / +0.024 [+0.017, +0.033] | +0.060 [+0.046, +0.075] / +0.030 [+0.023, +0.038] |
+| C8@500 | OMAA | +0.068 [+0.032, +0.105] / +0.008 [-0.007, +0.026] | +0.046 [+0.008, +0.086] / +0.011 [-0.014, +0.032] | +0.077 [+0.042, +0.112] / +0.025 [+0.006, +0.045] | +0.049 [+0.016, +0.086] / +0.015 [-0.008, +0.035] |
+| C9a | ALL8 | +0.041 [+0.027, +0.053] / +0.028 [+0.022, +0.033] | +0.043 [+0.027, +0.058] / +0.036 [+0.028, +0.042] | +0.063 [+0.049, +0.074] / +0.009 [+0.002, +0.020] | +0.023 [+0.006, +0.040] / +0.015 [+0.007, +0.024] |
+| C9a | OMAA | +0.050 [+0.018, +0.079] / +0.003 [-0.008, +0.025] | +0.028 [-0.004, +0.061] / +0.006 [-0.010, +0.023] | +0.059 [+0.026, +0.088] / +0.021 [+0.003, +0.047] | +0.031 [-0.009, +0.073] / +0.010 [-0.009, +0.035] |
+| C9b | ALL8 | +0.058 [+0.045, +0.071] / +0.031 [+0.026, +0.037] | +0.060 [+0.045, +0.074] / +0.039 [+0.033, +0.046] | +0.080 [+0.066, +0.093] / +0.012 [+0.006, +0.025] | +0.040 [+0.025, +0.056] / +0.018 [+0.013, +0.028] |
+| C9b | OMAA | +0.062 [+0.035, +0.098] / +0.017 [+0.002, +0.032] | +0.041 [+0.015, +0.073] / +0.020 [-0.001, +0.034] | +0.072 [+0.044, +0.107] / +0.035 [+0.014, +0.055] | +0.044 [+0.014, +0.084] / +0.024 [+0.000, +0.042] |
+
+### R5.4 C10 (C8 plus AIFS features), two folds
+
+Folds 2025 and 2026 only (AIFS has no 2024 forecasts, ADR 0020); each cell: POD minus C0 at the balanced and the protective budget, paired 95% interval; AUC pooled over the two summers.
+
+| Method | 2025 | 2026 | 2025+2026 | AUC pooled |
+|---|---|---|---|---|
+| ALL8: C1 | +0.042 [+0.009, +0.075]<br>+0.037 [+0.023, +0.050] | +0.063 [+0.025, +0.106]<br>+0.030 [+0.012, +0.045] | +0.049 [+0.025, +0.074]<br>+0.038 [+0.024, +0.044] | 0.900 |
+| ALL8: C3 | +0.036 [+0.004, +0.071]<br>+0.041 [+0.024, +0.055] | +0.052 [+0.016, +0.095]<br>+0.028 [+0.013, +0.043] | +0.044 [+0.019, +0.070]<br>+0.038 [+0.023, +0.047] | 0.900 |
+| ALL8: C8 | +0.076 [+0.050, +0.105]<br>+0.044 [+0.032, +0.052] | +0.081 [+0.044, +0.121]<br>+0.041 [+0.027, +0.053] | +0.077 [+0.055, +0.100]<br>+0.044 [+0.034, +0.051] | 0.909 |
+| ALL8: C10 (C8 + AIFS) | +0.083 [+0.053, +0.115]<br>+0.050 [+0.039, +0.058] | +0.083 [+0.047, +0.117]<br>+0.044 [+0.034, +0.054] | +0.082 [+0.060, +0.106]<br>+0.048 [+0.040, +0.053] | 0.911 |
+| OMAA: C1 | +0.040 [-0.036, +0.091]<br>-0.014 [-0.052, +0.028] | -0.059 [-0.134, -0.007]<br>-0.071 [-0.149, -0.003] | -0.015 [-0.065, +0.025]<br>-0.057 [-0.087, +0.001] | 0.873 |
+| OMAA: C3 | +0.036 [-0.026, +0.089]<br>-0.007 [-0.056, +0.038] | -0.036 [-0.104, +0.013]<br>-0.044 [-0.119, +0.011] | -0.004 [-0.048, +0.033]<br>-0.035 [-0.066, +0.013] | 0.880 |
+| OMAA: C8 | +0.050 [+0.004, +0.116]<br>+0.010 [-0.025, +0.044] | -0.000 [-0.073, +0.062]<br>-0.033 [-0.091, +0.017] | +0.019 [-0.026, +0.064]<br>-0.018 [-0.043, +0.022] | 0.894 |
+| OMAA: C10 (C8 + AIFS) | +0.074 [+0.015, +0.125]<br>+0.013 [-0.026, +0.048] | -0.003 [-0.074, +0.074]<br>-0.010 [-0.058, +0.021] | +0.040 [-0.014, +0.084]<br>-0.006 [-0.029, +0.028] | 0.900 |
+
+Rule, read as "both of the 2 summers": (a) FAILS, (b) FAILS, (c) holds; clause (d) is not established (the AIFS feed would be a new serving input); a two-fold result is a direction, not a release candidate.
+
+## R6. Calibration (ECE, Brier in parentheses), lead 1
+
+**ALL8**
+
+| Method | 2024 | 2025 | 2026 | pooled |
+|---|---|---|---|---|
+| C0P | 0.0671 (0.1395) | 0.0196 (0.1366) | 0.0546 (0.1364) | 0.0079 (0.1375) |
+| C0S per airport (isotonic) | 0.0671 (0.1402) | 0.0186 (0.1323) | 0.0546 (0.1313) | 0.0171 (0.1346) |
+| C1 v1 refit | 0.0609 (0.1334) | 0.0199 (0.1213) | 0.0510 (0.1217) | 0.0110 (0.1255) |
+| C3 recent errors | 0.0385 (0.1284) | 0.0168 (0.1215) | 0.0461 (0.1219) | 0.0135 (0.1239) |
+| C8 same-day refresh | 0.0377 (0.1198) | 0.0163 (0.1163) | 0.0343 (0.1133) | 0.0114 (0.1165) |
+| C3 at 500 samples | 0.0375 (0.1258) | 0.0241 (0.1192) | 0.0475 (0.1193) | 0.0171 (0.1215) |
+| C8 at 500 samples | 0.0369 (0.1169) | 0.0218 (0.1141) | 0.0352 (0.1112) | 0.0141 (0.1141) |
+| C3 smoothed (S1) | 0.0295 (0.1293) | 0.0379 (0.1253) | 0.0711 (0.1238) | 0.0322 (0.1261) |
+| C8 smoothed (S1) | 0.0304 (0.1208) | 0.0361 (0.1205) | 0.0558 (0.1153) | 0.0315 (0.1189) |
+| C9a blend (isotonic) | 0.0443 (0.1265) | 0.0139 (0.1243) | 0.0524 (0.1219) | 0.0038 (0.1243) |
+| C9b blend (isotonic) | 0.0442 (0.1214) | 0.0124 (0.1210) | 0.0483 (0.1176) | 0.0048 (0.1200) |
+
+**OMAA**
+
+| Method | 2024 | 2025 | 2026 | pooled |
+|---|---|---|---|---|
+| C0P | 0.0418 (0.1357) | 0.1191 (0.1373) | 0.0858 (0.1162) | 0.0588 (0.1297) |
+| C0S per airport (isotonic) | 0.1031 (0.1485) | 0.0869 (0.1312) | 0.0465 (0.1105) | 0.0309 (0.1301) |
+| C1 v1 refit | 0.0794 (0.1385) | 0.0643 (0.1159) | 0.0396 (0.1160) | 0.0178 (0.1235) |
+| C3 recent errors | 0.0550 (0.1327) | 0.0614 (0.1142) | 0.0362 (0.1123) | 0.0225 (0.1197) |
+| C8 same-day refresh | 0.0477 (0.1229) | 0.0485 (0.1028) | 0.0399 (0.1043) | 0.0200 (0.1100) |
+| C3 at 500 samples | 0.0501 (0.1317) | 0.0624 (0.1113) | 0.0452 (0.1103) | 0.0232 (0.1178) |
+| C8 at 500 samples | 0.0455 (0.1208) | 0.0535 (0.1001) | 0.0335 (0.1036) | 0.0200 (0.1082) |
+| C3 smoothed (S1) | 0.0489 (0.1327) | 0.0804 (0.1167) | 0.0597 (0.1122) | 0.0380 (0.1205) |
+| C8 smoothed (S1) | 0.0394 (0.1222) | 0.0712 (0.1045) | 0.0582 (0.1044) | 0.0426 (0.1104) |
+| C9a blend (isotonic) | 0.0330 (0.1260) | 0.0880 (0.1198) | 0.0659 (0.1055) | 0.0417 (0.1171) |
+| C9b blend (isotonic) | 0.0329 (0.1204) | 0.0788 (0.1118) | 0.0637 (0.1012) | 0.0385 (0.1111) |
+
+## R7. CRPS (forecast skill for T, Td and wind)
+
+Mean CRPS on the 19-level grid (C0 is the MAE), 8 stations, working daytime, the three summers pooled; in brackets the paired difference from C1. T and Td in degrees C, wind in m/s. The 500-sample variants share the grids of their 50-sample twins (only the draws change).
+
+| Lead | Target | C0 raw forecast | C1 v1 refit | C3 recent errors | C8 same-day refresh | C3 at 500 samples | C8 at 500 samples |
+|---|---|---|---|---|---|---|---|
+| 1 | t | 1.683 (+0.893 [+0.846, +0.939]) | 0.790 | 0.792 (+0.002 [-0.004, +0.008]) | 0.747 (-0.043 [-0.054, -0.033]) | 0.792 (+0.002 [-0.004, +0.008]) | 0.747 (-0.043 [-0.054, -0.033]) |
+| 1 | td | 3.471 (+1.472 [+1.341, +1.603]) | 1.999 | 1.996 (-0.004 [-0.014, +0.008]) | 1.878 (-0.121 [-0.146, -0.098]) | 1.996 (-0.004 [-0.014, +0.008]) | 1.878 (-0.121 [-0.146, -0.098]) |
+| 1 | wind | 1.289 (+0.583 [+0.558, +0.607]) | 0.707 | 0.697 (-0.010 [-0.013, -0.006]) | 0.683 (-0.024 [-0.029, -0.018]) | 0.697 (-0.010 [-0.013, -0.006]) | 0.683 (-0.024 [-0.029, -0.018]) |
+| 2 | t | 1.786 (+0.947 [+0.898, +0.996]) | 0.840 | 0.844 (+0.004 [-0.002, +0.010]) | 0.790 (-0.050 [-0.063, -0.038]) | 0.844 (+0.004 [-0.002, +0.010]) | 0.790 (-0.050 [-0.063, -0.038]) |
+| 2 | td | 3.774 (+1.665 [+1.518, +1.809]) | 2.109 | 2.104 (-0.005 [-0.015, +0.005]) | 1.957 (-0.151 [-0.179, -0.126]) | 2.104 (-0.005 [-0.015, +0.005]) | 1.957 (-0.151 [-0.179, -0.126]) |
+| 2 | wind | 1.346 (+0.611 [+0.583, +0.639]) | 0.736 | 0.727 (-0.008 [-0.012, -0.005]) | 0.709 (-0.026 [-0.032, -0.021]) | 0.727 (-0.008 [-0.012, -0.005]) | 0.709 (-0.026 [-0.032, -0.021]) |
+| 3 | t | 1.919 (+1.015 [+0.957, +1.072]) | 0.904 | 0.911 (+0.006 [-0.001, +0.013]) | 0.844 (-0.061 [-0.075, -0.047]) | 0.911 (+0.006 [-0.001, +0.013]) | 0.844 (-0.061 [-0.075, -0.047]) |
+| 3 | td | 4.120 (+1.877 [+1.709, +2.042]) | 2.243 | 2.238 (-0.005 [-0.016, +0.006]) | 2.055 (-0.188 [-0.221, -0.157]) | 2.238 (-0.005 [-0.016, +0.006]) | 2.055 (-0.188 [-0.221, -0.157]) |
+| 3 | wind | 1.374 (+0.610 [+0.581, +0.639]) | 0.764 | 0.755 (-0.009 [-0.013, -0.005]) | 0.734 (-0.030 [-0.035, -0.025]) | 0.755 (-0.009 [-0.013, -0.005]) | 0.734 (-0.030 [-0.035, -0.025]) |
+
+## R8. Latency of 500 samples (release clause d)
+
+CPU, one process, median of three calls after a warm-up; one component of a request, not the request. Ceiling for a whole request: the planner's wall p95 of 3 s (planner wall p95, ADR 0011).
+
+| What | 50 samples | 500 samples |
+|---|---|---|
+| v1 `correct`, 98 rows (one station, 7 days) | 0.122 s | 0.425 s |
+| v1 `correct`, 686 rows | 0.487 s | 2.655 s |
+| TWL solve of the joint samples, 98 rows | 0.528 s | 5.441 s |
+| TWL solve of the joint samples, 686 rows | 4.109 s | 43.140 s |
+
+## R9. Stage D: release preparation (only the candidate that cleared the rule)
+
+Candidate directory `artifacts/eval/dev3/v2_candidate/corrector-20261119-ad9f55a-4710c1/` (67 hashed files, manifest `manifest.json`, git `ad9f55a`, training config `training/configs/corrector-v2-c8.toml` SHA-256 `4710c1a15eab`). A NEW model id; v1 is untouched; the directory is outside `backend/models` on purpose. Fitted on 2024-2026 (it has seen 2026: no test number may be attached to it).
+
+Development scoreboard `policy_scoreboard.v2.json` (the repo's `warnings_scoreboard`; OMAA, 2026, the leave-one-summer-out fold with training summers 2024 and 2025; C9b's calibrated probability as the P3 share; v1's registered thetas 0.3 and 0.45, not re-tuned). Label: DEVELOPMENT, leave-one-summer-out fold 2026 (training summers 2024, 2025); not pre-registered; 23 candidates tried; v1's registered thetas, not re-tuned; uses the morning's observations (a same-day refresh at about 10:00 local).
+
+| Lead | Policy | v2 candidate: missed / false-alarm hours | v1 committed: missed / false-alarm hours |
+|---|---|---|---|
+| 1 | P0 | 252.5 / 0.0 | 252.5 / 0.0 |
+| 1 | P1 | 19.0 / 276.5 | 19.0 / 276.5 |
+| 1 | P2 | 80.5 / 74.5 | 80.5 / 74.5 |
+| 1 | P3_protect | 27.5 / 198.0 | 45.5 / 183.5 |
+| 1 | P3_balanced | 62.5 / 91.5 | 96.5 / 73.5 |
+| 2 | P0 | 252.5 / 0.0 | 252.5 / 0.0 |
+| 2 | P1 | 15.5 / 266.0 | 15.5 / 266.0 |
+| 2 | P2 | 80.5 / 83.0 | 80.5 / 83.0 |
+| 2 | P3_protect | 29.0 / 176.5 | 50.5 / 190.5 |
+| 2 | P3_balanced | 56.0 / 91.5 | 97.0 / 91.0 |
+| 3 | P0 | 252.5 / 0.0 | 252.5 / 0.0 |
+| 3 | P1 | 15.5 / 282.0 | 15.5 / 282.0 |
+| 3 | P2 | 90.5 / 88.5 | 90.5 / 88.5 |
+| 3 | P3_protect | 40.5 / 177.5 | 61.0 / 209.0 |
+| 3 | P3_balanced | 73.0 / 97.0 | 102.5 / 102.0 |
+
+P0 to P2 are the raw forecast's and must equal the committed v1 board exactly: they do (`policy_scoreboard.v2.checks.json`). P3 at v1's thetas is a different operating point from v1's: this table is not a same-detection comparison; the false-alarm tables above are.
+
+## R10. Claims table, round 2
+
+| Claim | Supported by the files? | Numbers |
+|---|---|---|
+| using the morning's observations (a same-day refresh at about 10:00 local), the model cuts false-alarm hours at the same detection rate, 8 airports | yes | POD 0.80 +24% [+18%, +29%], POD 0.90 +21% [+17%, +25%] against C0 (23 candidates tried; development, leave-one-summer-out; not pre-registered) |
+| A one-line rule on the same observations (C0N) gets part of it | yes | C0N +7% [+2%, +12%] / +7% [+2%, +11%]; about 29% of C8's reduction (mean of the two POD levels) |
+| using the morning's observations (a same-day refresh at about 10:00 local), the model cuts false-alarm hours at OMAA | **not established** | POD 0.80 +2% [-11%, +16%], POD 0.90 -0% [-10%, +13%] against C0 |
+| using the morning's observations (a same-day refresh at about 10:00 local), the C9b blend (C8 with the raw WBGT) cuts false-alarm hours against C0 | see the numbers | 8 airports: POD 0.80 +19% [+15%, +23%], POD 0.90 +19% [+16%, +22%]; OMAA: POD 0.80 +12% [+5%, +23%], POD 0.90 +8% [+1%, +18%] |
+| using the morning's observations (a same-day refresh at about 10:00 local), C8 at 500 samples cuts false-alarm hours against C0 | see the numbers | 8 airports: POD 0.80 +28% [+23%, +33%], POD 0.90 +24% [+20%, +29%]; OMAA: POD 0.80 +5% [-4%, +23%], POD 0.90 +7% [-5%, +17%] |
+| A day-ahead candidate (no morning observations) cuts false alarms, pooled | yes for the pooled scope, none of them clears the rule | C3 at 500 samples: 8 airports +17% [+12%, +23%] / +18% [+12%, +22%], OMAA -6% [-17%, +10%] / -12% [-20%, +2%]; C9a blend (C3 with the raw WBGT): 8 airports +14% [+10%, +18%] / +17% [+13%, +20%], OMAA +5% [-3%, +16%] / +2% [-5%, +13%] |
+| A round-2 candidate satisfies the release rule | **yes: C9b** | release table above |
+| What a candidate that uses the morning's observations may be called | "using the morning's observations (a same-day refresh at about 10:00 local)"; never "day-ahead" | plan amendment 3, reading rules |
+| Any statement about summer 2027 | **no**: it is the prospective test | |
+| A pass of the rule is sufficient for a claim | **no**: it is necessary for the website, not sufficient, with 23 candidates tried | plan amendment 3 |
+
+## R11. What was not done in round 2
+
+- The prospective test (summer 2027) and any claim about it.
+- Nothing was wired into `serving_path`, the replay or the website; v1 stays the released model. Stage D prepared files only (section R9): no release, no website change, no change under `backend/models`.
+- No registered thresholds for a v2 policy: the development scoreboard reuses v1's thetas, un-retuned.
+- No new-airport check (regime (c)) for the C8 family; round 1's check of C3 was worse than the raw forecast at held-out airports, so a claim beyond the eight airports is not supported.
+- No serving fallback test and no measurement of 500 samples with parallel TWL solves in the serving path (the 500-sample variants fail clause (d) as measured, in one process).
+- No candidate beyond Amendment 3's list was run; the single-window and per-feature ablations of C8 were not run (the plan allowed no other candidate without a dated Amendment 3b).
+- Interim reports written while the runs were in progress (`r2_c8`, `r2_s1`, `r2_c9a`, `r2_c9b`, `r2_n500`) were superseded by `round2` (identical numbers for the methods they share) and are not committed.
+
