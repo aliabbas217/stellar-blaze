@@ -75,7 +75,7 @@ def repo() -> dict[str, float]:
     return out
 
 
-def research() -> dict[str, float]:
+def research(*, large: bool) -> dict[str, float]:
     """The research-venv timings (CPU)."""
     import numpy as np
     import torch
@@ -97,14 +97,23 @@ def research() -> dict[str, float]:
     from tabpfn.constants import ModelVersion
 
     rng = np.random.default_rng(0)
-    xc = rng.normal(size=(10_000, 45))
-    yc = (xc[:, 0] + rng.normal(size=10_000) > 0).astype(int)
-    clf = TabPFNClassifier.create_default_for_version(ModelVersion.V2, device="cpu")
-    started = time.perf_counter()
-    clf.fit(xc, yc)
-    out["tabpfn_v2_cpu_fit_10000_rows"] = time.perf_counter() - started
     xt = rng.normal(size=(98, 45))
-    out["tabpfn_v2_cpu_predict_98_rows"] = _median(lambda: clf.predict_proba(xt), repeats=3)
+    # context of 1,000 rows (what the package allows on CPU by default): median of three calls
+    x1 = rng.normal(size=(1_000, 45))
+    y1 = (x1[:, 0] + rng.normal(size=1_000) > 0).astype(int)
+    small = TabPFNClassifier.create_default_for_version(ModelVersion.V2, device="cpu")
+    small.fit(x1, y1)
+    out["tabpfn_v2_cpu_predict_98_rows_context_1000"] = _median(lambda: small.predict_proba(xt), repeats=3)
+    if (
+        large
+    ):  # 10,000 rows (the context used in the bake-off): ONE call, the package's CPU guard overridden by the caller
+        xc = rng.normal(size=(10_000, 45))
+        yc = (xc[:, 0] + rng.normal(size=10_000) > 0).astype(int)
+        big = TabPFNClassifier.create_default_for_version(ModelVersion.V2, device="cpu")
+        big.fit(xc, yc)
+        started = time.perf_counter()
+        big.predict_proba(xt)
+        out["tabpfn_v2_cpu_predict_98_rows_context_10000_single_call"] = time.perf_counter() - started
     return out
 
 
@@ -112,8 +121,9 @@ def main() -> None:
     """Time the chosen mode and write the result next to the other dev3 files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["repo", "research"], required=True)
+    parser.add_argument("--large", action="store_true", help="also time TabPFN with the 10,000-row context (slow)")
     args = parser.parse_args()
-    result = repo() if args.mode == "repo" else research()
+    result = repo() if args.mode == "repo" else research(large=args.large)
     out = Path(__file__).resolve().parents[3] / "artifacts" / "eval" / "dev3" / f"latency_{args.mode}.json"
     out.write_text(
         json.dumps(

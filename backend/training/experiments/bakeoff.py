@@ -7,6 +7,7 @@ training.experiments.bakeoff final``.
 
 import argparse
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
@@ -75,6 +76,9 @@ def _iv(value: float, lo: float, hi: float, digits: int = 3) -> str:
 
 
 def _name(m: str) -> str:
+    grid = re.fullmatch(r"C3_k3-7-14_L(\d+)_M(\d+)_N(\d+)", m)
+    if grid:
+        return f"C3 with {grid.group(1)} leaves, {grid.group(2)} rows per leaf, {grid.group(3)} trees"
     return PRETTY.get(m, m)
 
 
@@ -445,6 +449,68 @@ def _c7_sentence() -> str:
     )
 
 
+def _spread_sentence() -> str:
+    doc = _stem("frontier_spread")
+    if doc is None:
+        return ""
+    f, key = doc["results"], f"ALL8|lead1|{POOLED}"
+    omaa = f"OMAA|lead1|{POOLED}"
+    grid = [m for m in doc["provenance"]["methods"] if m.startswith("C3")]
+    best_auc = max(grid, key=lambda m: _point(f, key, m, "auc"))
+    best_omaa = max(grid, key=lambda m: _point(f, omaa, m, "auc"))
+    return (
+        "The registered configuration (7 leaves, 1,000 rows per leaf, 150 trees) is fixed in advance for every "
+        "quantile candidate; no configuration was chosen from this table. Over the eight, the highest pooled AUC is "
+        f"{_name(best_auc)} ({_point(f, key, best_auc, 'auc'):.4f}) and the highest AUC at OMAA is {_name(best_omaa)} "
+        f"({_point(f, omaa, best_omaa, 'auc'):.4f}); the pooled AUC ranges from "
+        f"{min(_point(f, key, m, 'auc') for m in grid):.4f} to {max(_point(f, key, m, 'auc') for m in grid):.4f}."
+    )
+
+
+def _cluster_sentence() -> str:
+    doc = _stem("frontier_cluster")
+    if doc is None:
+        return ""
+    f, key = doc["results"], f"ALL8|lead1|{POOLED}"
+    return (
+        "Trained without the airport's cluster and scored at that cluster's airports in the held-out summer (cold "
+        "features; C3 uses the new airport's own earlier observations), pooled over the eight airports and three "
+        f"summers, the difference from C0 is {_cell(f, key, 'C1cl', 'd_pod_bal')} / "
+        f"{_cell(f, key, 'C1cl', 'd_pod_prot')} for C1 and {_cell(f, key, 'C3cl', 'd_pod_bal')} / "
+        f"{_cell(f, key, 'C3cl', 'd_pod_prot')} for C3."
+    )
+
+
+def _d_notes(verdicts: Sequence[Verdict]) -> dict[str, str]:
+    """Clause (d) in words, with the measured times (CPU, 98 rows) and the licence of each candidate."""
+    repo = (_read("latency_repo.json") or {}).get("seconds", {})
+    research = (_read("latency_research.json") or {}).get("seconds", {})
+
+    def sec(table: Mapping[str, float], key: str) -> str:
+        return f"{table[key]:.4f} s" if key in table else "not measured"
+
+    lightgbm = (
+        f"CPU, LightGBM (MIT) as v1; v1 `correct` takes {sec(repo, 'v1_correct_98_rows')} for 98 rows "
+        f"({sec(repo, 'v1_correct_686_rows')} for 686); the planner's p95 ceiling is 3 s (ADR 0011). Needs the "
+        "observation history in the request"
+    )
+    notes = {
+        "C2 isotonic": lightgbm.split(". Needs")[0] + "; one extra monotone map",
+        "C2 beta": lightgbm.split(". Needs")[0] + "; one extra monotone map",
+        "C3 (k = 3, 7, 14)": lightgbm + " (the serving adapter already takes a history frame for the site feature set)",
+        "C4a (classifier, recent errors)": "CPU, one LightGBM classifier: "
+        f"{sec(repo, 'lightgbm_classifier_150x7_98_rows')} for 98 rows; new serving code",
+        "C4b (classifier, no recent errors)": "CPU, one LightGBM classifier: "
+        f"{sec(repo, 'lightgbm_classifier_150x7_98_rows')} for 98 rows; new serving code",
+        "C5 (quantile network)": "needs torch in the serving image (the `drn` group of ADR 0018, not in the lock); "
+        f"CPU forward of the five seeds: {sec(research, 'qnet_5_seeds_cpu_98_rows')} for 98 rows",
+        "C6 (TabPFN v2)": "the package refuses CPU inference above 1,000 context rows by default; with its guard "
+        f"overridden: {sec(research, 'tabpfn_v2_cpu_predict_98_rows')} per request of 98 rows with a 10,000-row "
+        "context; weights: Prior Labs License (attribution clause)",
+    }
+    return {v.candidate: notes.get(v.candidate, "not measured") for v in verdicts}
+
+
 def _latency_lines() -> list[str]:
     repo, research = _read("latency_repo.json"), _read("latency_research.json")
     if not repo and not research:
@@ -473,8 +539,10 @@ def main() -> None:
     ledger = _read("candidates_tried.json")
     counted = [e for e in ledger if e["counted_in_N"]]
     verdicts = [evaluate(c, tag) for c in CANDIDATES if c.rank in methods]
-    d_notes = {v.candidate: "see section 11" for v in verdicts}
+    d_notes = _d_notes(verdicts)
     qualifiers = [v.candidate for v in verdicts if v.qualifies]
+    cluster_doc = _stem("frontier_cluster")
+    cluster = cluster_doc["results"] if cluster_doc else None
     pooled8, pooled_omaa, omaa26 = f"ALL8|lead1|{POOLED}", f"OMAA|lead1|{POOLED}", "OMAA|lead1|2026"
     c1_all = (
         f"C1 minus C0 on 8 airports: {_cell(frontier, pooled8, 'C1', 'd_pod_bal')} (balanced), "
@@ -604,12 +672,16 @@ def main() -> None:
             "The spread",
             ALL_SUMMERS,
         ),
+        _spread_sentence(),
+        "",
         "### 9.1 Which recent-error window matters (C3 with one window against all three)",
         "",
         *_simple_frontier(
             "windows", ["C1", "C3_k3", "C3_k7", "C3_k14", "C3_k3-7-14"], "The window variants", ALL_SUMMERS
         ),
         "## 10. New airports (regime (c)): leave one cluster out inside each fold",
+        "",
+        _cluster_sentence(),
         "",
         *_simple_frontier("cluster", ["C0W", "C1cl", "C3cl"], "The cluster check", ALL_SUMMERS),
         "## 11. C7 (AIFS features), folds 2025 and 2026 only; latency (release clause d)",
@@ -628,8 +700,16 @@ def main() -> None:
         else "| A candidate cleared the release rule | see section 3 | |",
         f"| The AI warnings beat a threshold on the raw forecast at OMAA | **no** | section 4.2: C1 {c1_omaa}; 2026: "
         f"{_cell(frontier, omaa26, 'C1', 'd_pod_bal')} / {_cell(frontier, omaa26, 'C1', 'd_pod_prot')} |",
-        "| The AI warnings beat a threshold on the raw forecast, pooled over eight airports | yes, but carried by "
-        f"{', '.join(better) if better else 'no airport'} | sections 4.1 and 5 |",
+        "| The AI warnings beat a threshold on the raw forecast, pooled over eight airports | yes, and the gain is "
+        f"Fujairah's: {_omfj_sentence(frontier)} | sections 4.1, 4.3 and 5 |",
+        "| The AI warnings beat a threshold on the raw forecast at an airport the model was not trained on | **no** "
+        f"| section 10: C1 {_cell(cluster, pooled8, 'C1cl', 'd_pod_bal')} / "
+        f"{_cell(cluster, pooled8, 'C1cl', 'd_pod_prot')}; C3 {_cell(cluster, pooled8, 'C3cl', 'd_pod_bal')} / "
+        f"{_cell(cluster, pooled8, 'C3cl', 'd_pod_prot')} |"
+        if cluster
+        else "| New airports | not run | |",
+        "| AIFS features help (C7) | promising, not established: two folds, one summer of AIFS in training "
+        "| section 11 |",
         *_model_claims(frontier),
         "| The event probabilities are calibrated | **no**: per-summer ECE is 0.04 to 0.06 even where the three-summer "
         "pooled ECE is small | section 6 |",
