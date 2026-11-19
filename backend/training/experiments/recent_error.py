@@ -3,12 +3,11 @@
 Availability rule (derived, plan section 4):
 
 * a lead-``L`` forecast for valid time ``V`` (UTC date ``D``, hour ``h``) is the value "predicted ``24 * L`` hours
-before
-  valid time" (Open-Meteo Previous Runs ``<var>_previous_day<L>``, data doc 2026-11-11 section on previous runs), so it
-  is issued at ``V - 24 L`` hours, which is hour ``h`` of date ``D - L``;
-* the daily recent-error value of a UTC date ``X`` is the mean over that date's hours of one hour-block of
-  ``observed - raw forecast`` (lead-1 IFS rows, so the forecast of date ``X`` was itself issued on ``X - 1``); it is
-  complete at ``X + 1`` 00:00 UTC, so it exists at issue time only if ``X + 1 <= D - L``, that is ``X <= D - L - 1``;
+  before valid time" (Open-Meteo Previous Runs ``<var>_previous_day<L>``, data doc 2026-11-11 section on previous
+  runs), so it is issued at ``V - 24 L`` hours, which is hour ``h`` of date ``D - L``;
+* the daily recent-error value of a UTC date ``X`` is the mean over that date's hours of one hour-block of ``observed
+  - raw forecast`` (lead-1 IFS rows, so the forecast of date ``X`` was itself issued on ``X - 1``); it is complete at
+  ``X + 1`` 00:00 UTC, so it exists at issue time only if ``X + 1 <= D - L``, that is ``X <= D - L - 1``;
 * the window of size ``k`` is the dates ``D - L - k`` to ``D - L - 1``; the feature is the mean of the daily values of
   the dates that have data (a date with no observation is skipped, an empty window is null and is never filled).
 
@@ -17,8 +16,7 @@ here with three window sizes, observed-minus-forecast sign (the target's sign) a
 conservative: the hours of the issue date before the issue hour are known operationally and are not used.
 
 ``causal_violations`` is the guard: it recomputes, for every feature row, the latest source date that fed each window
-and
-returns the rows where it is not strictly before the issue date. The unit test makes a leaky builder fail it.
+and returns the rows where it is not strictly before the issue date. The unit test makes a leaky builder fail it.
 """
 
 from collections.abc import Sequence
@@ -79,10 +77,8 @@ def recent_error_features(
     """Recent-error features for every (station, UTC date, lead, hour-block) of the IFS rows of ``pairs``.
 
     Returns the ``KEYS`` columns, ``rerr{k}_{t,td,wind}`` for each window ``k`` (mean of observed minus raw forecast
-    over
-    the daily values of the dates ``D - L - k`` to ``D - L - 1`` that have data; null when none) and, per window, the
-    latest
-    source date that had data (``rsrc{k}``, for the guard).
+    over the daily values of the dates ``D - L - k`` to ``D - L - 1`` that have data; null when none) and, per window,
+    the latest source date that had data (``rsrc{k}``, for the guard).
 
     Args:
         pairs: Gold-shaped rows with ``station``, ``model``, ``valid_time``, ``lead_days``, the ``fc_*`` forecasts

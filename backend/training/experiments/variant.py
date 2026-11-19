@@ -2,11 +2,9 @@
 
 ``train_variant`` is ``stellar_blaze.ml.train.train_corrector`` with one change: the booster feature columns are
 ``cold features + extra columns`` instead of ``feature_columns(cfg.feature_set)``. Everything else is the repo's own
-code
-and is called, not copied: fold statistics (``fit_fold_stats``), the calibration and fit masks (``fit_mask``,
+code and is called, not copied: fold statistics (``fit_fold_stats``), the calibration and fit masks (``fit_mask``,
 ``calibration_mask``), the conformal offsets (``fit_symmetric_offsets``), the copulas (``fit_stratum_copulas``), the
-joint
-WBGT grid (``joint_wbgt_value_grid``). With no extra column the output equals ``train_corrector`` plus
+joint WBGT grid (``joint_wbgt_value_grid``). With no extra column the output equals ``train_corrector`` plus
 ``corrected_grids`` to the last bit (checked on real data by ``stage1.check_equivalence``).
 
 Mirrored here, with the reason: ``train_corrector`` and ``corrected_grids`` build the booster matrix from the domain
@@ -37,6 +35,7 @@ from stellar_blaze.ml.quantile_models import MIN_TRAIN_ROWS, lgbm_native_params
 from stellar_blaze.ml.train import (
     TrainedCorrector,
     calibrated_value_grids,
+    draw_joint_samples,
     fit_stratum_copulas,
     joint_wbgt_value_grid,
     stratum_codes,
@@ -60,13 +59,28 @@ class TrainedVariant:
     columns: tuple[str, ...]
 
 
-def prepare_frame(pairs: pl.DataFrame, stats: FoldStats, extra: pl.DataFrame | None) -> pl.DataFrame:
-    """``build_features`` rows of the cold set (modelled hours only) with the ``extra`` columns joined on ``KEYS``."""
+ROW_KEYS: Final = ("station", "valid_time", "lead_days")
+
+
+def prepare_frame(
+    pairs: pl.DataFrame,
+    stats: FoldStats,
+    extra: pl.DataFrame | None,
+    extra_rows: pl.DataFrame | None = None,
+) -> pl.DataFrame:
+    """``build_features`` rows of the cold set (modelled hours only) with extra columns joined.
+
+    ``extra`` is keyed by ``KEYS`` (station, UTC date, lead, hour-block: the recent-error features); ``extra_rows`` by
+    ``ROW_KEYS`` (station, valid time, lead: per-row features such as another model's forecast).
+    """
     frame = build_features(pairs, feature_set=FeatureSet.COLD, stats=stats, history=None).filter(
         pl.col("hour_block").is_not_null()
     )
     if extra is not None:
         frame = frame.join(extra, on=list(KEYS), how="left", validate="m:1", maintain_order="left")
+    if extra_rows is not None:
+        rows = extra_rows.with_columns(pl.col("lead_days").cast(frame.schema["lead_days"]))
+        frame = frame.join(rows, on=list(ROW_KEYS), how="left", validate="m:1", maintain_order="left")
     return frame
 
 
@@ -112,11 +126,16 @@ def train_variant(
     cfg_sha256: str,
     extra: pl.DataFrame | None = None,
     extra_columns: Sequence[str] = (),
+    wbgt: bool = False,
+    extra_rows: pl.DataFrame | None = None,
 ) -> TrainedVariant:
-    """Fit boosters, conformal offsets and copulas on ``pairs`` (joint WBGT method, as v1).
+    """Fit boosters, conformal offsets and copulas on ``pairs``.
 
     ``extra`` holds one row per ``KEYS`` with the ``extra_columns`` (for example the recent-error features); a missing
     value is NaN for LightGBM and is never filled. The calibration window follows ``cfg.calibration_window``.
+
+    ``wbgt`` also fits the joint-method WBGT offsets (a Liljegren solve of 50 samples per calibration row). The danger
+    event is a TWL event, so the warning scores do not need them; they are fitted only where a WBGT CRPS is reported.
 
     Raises:
         ValueError: ``cfg`` asks for the direct WBGT method (not mirrored), or a stratum has no calibration row.
@@ -128,7 +147,7 @@ def train_variant(
     summer = pl.col("summer") if "summer" in pairs.columns else pl.col("valid_time").dt.year().cast(pl.Int16())
     calendar = pairs.select(pl.col("valid_time").dt.date().alias("valid_date"), summer.alias("summer"))
     stats = fit_fold_stats(pairs.filter(fit_mask(calendar, window) | calibration_mask(calendar, window)))
-    frame = prepare_frame(pairs, stats, extra)
+    frame = prepare_frame(pairs, stats, extra, extra_rows)
     in_fit, in_cal = fit_mask(frame, window), calibration_mask(frame, window)
     fit_rows, cal = frame.filter(in_fit), frame.filter(in_cal)
     if cal.height == 0:
@@ -153,11 +172,14 @@ def train_variant(
     values = calibrated_value_grids(error_grids, raw, lead, block, merged_joint)
     pit = np.stack([cdf(values[target], raw[target] + truth_error[target]) for target in _JOINT], axis=1)
     copulas, fallback = fit_stratum_copulas(pit, lead, block, leads=cfg.leads)
-    joint, rejected = joint_wbgt_value_grid(cal, values, copulas, cfg, codes)
-    offsets[Target.WBGT] = fit_symmetric_offsets(
-        joint - raw[Target.WBGT][:, None], truth_error[Target.WBGT], lead, block, target=Target.WBGT
-    )
-    merged = offsets[Target.T].merge(offsets[Target.TD]).merge(offsets[Target.WIND]).merge(offsets[Target.WBGT])
+    rejected = 0
+    merged = merged_joint
+    if wbgt:
+        joint, rejected = joint_wbgt_value_grid(cal, values, copulas, cfg, codes)
+        offsets[Target.WBGT] = fit_symmetric_offsets(
+            joint - raw[Target.WBGT][:, None], truth_error[Target.WBGT], lead, block, target=Target.WBGT
+        )
+        merged = merged_joint.merge(offsets[Target.WBGT])
     used = frame.filter(in_fit | in_cal)
     trained = TrainedCorrector(
         cfg=cfg,
@@ -177,13 +199,14 @@ def train_variant(
 
 
 def corrected_variant(
-    variant: TrainedVariant, rows: pl.DataFrame, *, samples: bool = True
+    variant: TrainedVariant, rows: pl.DataFrame, *, samples: bool = True, wbgt: bool = False
 ) -> tuple[dict[Target, F64], F64 | None]:
-    """The calibrated ``(n, 19)`` value grids of t, td, wind and WBGT of ``rows`` and, optionally, the joint samples.
+    """The calibrated ``(n, 19)`` value grids of t, td and wind of ``rows`` and, optionally, the joint samples and WBGT.
 
     ``rows`` is a ``prepare_frame`` frame of modelled hours. Same recipe as ``ml.predict.corrected_grids``: booster
-    error
-    grids, conformal offsets of the row's stratum, the raw forecast added, then the joint WBGT through the copula.
+    error grids, conformal offsets of the row's stratum, the raw forecast added; then the joint samples through the
+    stratum's copula (``draw_joint_samples``: the draws ``joint_wbgt_value_grid`` makes, without the WBGT solver).
+    ``wbgt`` also returns the WBGT grid (the variant must have been trained with ``wbgt=True``).
     """
     trained = variant.trained
     cfg = trained.cfg
@@ -194,8 +217,15 @@ def corrected_variant(
     error_grids = {target: predict_grid(trained.boosters[target], x) for target in _JOINT}
     values = calibrated_value_grids(error_grids, raw, lead, block, trained.offsets)
     codes = stratum_codes(lead, block)
-    drawn: F64 | None = np.full((rows.height, cfg.n_joint_samples, 3), np.nan, dtype=np.float64) if samples else None
-    joint, _ = joint_wbgt_value_grid(rows, values, trained.copulas, cfg, codes, samples_out=drawn)
-    error = joint - raw[Target.WBGT][:, None]
-    wbgt = value_grid(apply_offsets(error, lead, block, trained.offsets, Target.WBGT), raw[Target.WBGT], Target.WBGT)
-    return {**values, Target.WBGT: wbgt}, drawn
+    drawn: F64 | None = None
+    grids: dict[Target, F64] = dict(values)
+    if wbgt:
+        drawn = np.full((rows.height, cfg.n_joint_samples, 3), np.nan, dtype=np.float64)
+        joint, _ = joint_wbgt_value_grid(rows, values, trained.copulas, cfg, codes, samples_out=drawn)
+        error = joint - raw[Target.WBGT][:, None]
+        grids[Target.WBGT] = value_grid(
+            apply_offsets(error, lead, block, trained.offsets, Target.WBGT), raw[Target.WBGT], Target.WBGT
+        )
+    elif samples:
+        drawn = draw_joint_samples(values, trained.copulas, cfg, codes)
+    return grids, drawn

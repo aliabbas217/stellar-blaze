@@ -4,8 +4,8 @@ Hours carry their ban weight ``w`` (``ml.scoreboards.ban_weights``), like every 
 the pre-registered reliability edges (``PREREGISTERED_RELIABILITY_EDGES``: centered on 0.1 ... 0.9 with half-width end
 bins). A bin with fewer than 50 forecasts (rows, not weight) is *hollow*: it is listed but never quoted. ECE is the
 weight-share-weighted mean of ``|observed frequency - mean forecast|`` over ALL bins (hollow ones included, so the
-figure
-does not depend on which bins happen to be thin); ``hollow_share`` says how much of the weight sits in hollow bins.
+figure does not depend on which bins happen to be thin); ``hollow_share`` says how much of the weight sits in hollow
+bins.
 """
 
 from typing import Final
@@ -44,8 +44,8 @@ def brier_weighted(p: F64, y: NDArray[np.bool_], w: F64) -> float:
 def sums_matrix(p: F64, y: NDArray[np.bool_], w: F64, day: NDArray[np.int64], n_days: int) -> F64:
     """Per-day weighted sums for ECE and Brier: ``(n_days, 3 * N_BINS + 1)``.
 
-    Columns: weight, weight times p and weight times y for each bin, then the weighted squared error (Brier numerator).
-    Row counts per bin are needed for hollow bins and are returned by ``reliability_table`` instead.
+    Columns: weight, weight times p and weight times y for each bin, then the weighted squared error (Brier
+    numerator). Row counts per bin are needed for hollow bins and are returned by ``reliability_table`` instead.
     """
     b = _bin(p)
     out = np.zeros((n_days, 3 * N_BINS + 1))

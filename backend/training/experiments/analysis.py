@@ -1,17 +1,16 @@
 """Frontier statistics per (scope, lead, summers) with paired block-bootstrap intervals against reference methods.
 
 A *method* is a named score column of the scoring frame (``s_<name>``; a higher score is a stronger warning). The
-benchmark is ``C0`` (the raw forecast through the zone engine: ``115 - raw_twl_eff``, warned when positive, which is the
-registered P2 policy at margin 7 W/m2; sweeping the threshold is sweeping the margin). Statistics of one method on one
-resample:
+benchmark is ``C0`` (the raw forecast through the zone engine: ``115 - raw_twl_eff``, warned when positive, which is
+the registered P2 policy at margin 7 W/m2; sweeping the threshold is sweeping the margin). Statistics of one method on
+one resample:
 
 * ``pod_bal``: POD at C0's *balanced* false-alarm hours (the false alarms of the registered P2 rule on that resample);
 * ``pod_prot``: POD at C0's *protective* false-alarm hours (the false alarms at which C0's frontier reaches POD 0.90,
   the design target of the protective setting, ``artifacts/eval/dev/theta.json``);
 * ``d_pod_bal``, ``d_pod_prot``: those minus C0's own POD at the same budget (for ``C0`` they are 0 by construction);
 * ``fa_pod90``: false-alarm hours the method needs to reach POD 0.90; ``fa_pod_bal``: false-alarm hours it needs to
-reach
-  C0's balanced POD;
+  reach C0's balanced POD;
 * ``auc``, ``ap``: area under POD against false-alarm rate and average precision, from the frontier points.
 
 Every interval is the percentile interval of ``n_boot`` moving-block replicates over UTC days (``BlockResampler``);
@@ -150,9 +149,9 @@ def analyse(
 ) -> dict[str, object]:
     """Frontier statistics and paired intervals of ``methods`` on ``frame`` for one scope, lead and set of summers.
 
-    ``frame`` needs ``station``, ``summer``, ``lead_days``, ``day``, ``w``, ``danger``, ``base_ok`` and one ``s_<name>``
-    column per method (NaN = the method gave no score for the row: the row is dropped for EVERY method, so all methods
-    are read on identical hours; the count is returned). ``C0`` must be among the methods.
+    ``frame`` needs ``station``, ``summer``, ``lead_days``, ``day``, ``w``, ``danger``, ``base_ok`` and one
+    ``s_<name>`` column per method (NaN = the method gave no score for the row: the row is dropped for EVERY method,
+    so all methods are read on identical hours; the count is returned). ``C0`` must be among the methods.
 
     Returns:
         ``{"n_rows": ..., "dropped_for_missing_score": ..., "point": {...}, "ci": {...}, "diff": {ref: {...}}}``.

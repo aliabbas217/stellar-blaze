@@ -2,8 +2,8 @@
 
 Part 1 (``reproduce``) rebuilds ``artifacts/eval/2026/policy_scoreboard.json`` lead 1 from the committed
 ``corrected_series_OMAA.parquet`` with the repo's own scoring code (``inputs_2026``, ``warnings_scoreboard``, ruleset
-``ae-heat-2026.1``, margin 7 W/m2, the released model's sampler) and compares every missed-danger and false-alarm figure
-with the committed file. A mismatch stops the run.
+``ae-heat-2026.1``, margin 7 W/m2, the released model's sampler) and compares every missed-danger and false-alarm
+figure with the committed file. A mismatch stops the run.
 
 Part 2 (``diagnose``) puts v1's P(High or Red) and the raw forecast (C0: the zone engine on the raw forecast with the
 margin swept) on the same hours and computes ROC AUC, average precision and the POD-against-false-alarm-hours frontier

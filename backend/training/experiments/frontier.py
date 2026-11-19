@@ -2,17 +2,17 @@
 
 Definitions (plan section 3; hours carry their ban weight ``w``, as in ``ml.scoreboards``):
 
-* an hour is *warned* at threshold ``t`` when ``score >= t`` (a higher score is a stronger warning); a *hit* is a warned
-  danger hour, a *false alarm* a warned non-danger hour; POD = weighted hits / weighted danger hours; the false-alarm
-  rate is weighted false alarms / weighted non-danger hours;
+* an hour is *warned* at threshold ``t`` when ``score >= t`` (a higher score is a stronger warning); a *hit* is a
+  warned danger hour, a *false alarm* a warned non-danger hour; POD = weighted hits / weighted danger hours; the
+  false-alarm rate is weighted false alarms / weighted non-danger hours;
 * a frontier is the set of (false-alarm hours, POD) points over a grid of thresholds, from "warn nothing" (0, 0) to
   "warn everything" (all non-danger hours, 1). Between two adjacent points the frontier is linear: the point of a
   mixed rule that flips a coin on the hours in between, which is how a discrete score (50 samples give 51 levels) can
   match a false-alarm count exactly;
 * ``pod_at_fa`` reads a frontier at a false-alarm budget; ``fa_at_pod`` reads the budget at which a frontier reaches a
   POD;
-* the interval of any statistic is the percentile interval of the moving-block bootstrap over UTC days (blocks of
-  7 days; every station-hour of a day moves together; blocks never straddle summers), replicated by ``BlockResampler``
+* the interval of any statistic is the percentile interval of the moving-block bootstrap over UTC days (blocks of 7
+  days; every station-hour of a day moves together; blocks never straddle summers), replicated by ``BlockResampler``
   and paired across methods because every method is read on the same resampled days.
 """
 
@@ -185,8 +185,8 @@ class BlockResampler:
     """Moving-block bootstrap over days, replicated from ``ml.bootstrap`` (same blocks, same draws for one seed).
 
     ``season_days`` lists the number of consecutive days of each season (blocks are circular inside a season and never
-    straddle two). ``counts[b, d]`` is how often day ``d`` (seasons concatenated in order) is drawn in replicate ``b``,
-    so the replicate sums of any ``(days, columns)`` matrix are ``counts @ matrix``.
+    straddle two). ``counts[b, d]`` is how often day ``d`` (seasons concatenated in order) is drawn in replicate
+    ``b``, so the replicate sums of any ``(days, columns)`` matrix are ``counts @ matrix``.
     """
 
     def __init__(self, season_days: Sequence[int], *, block_days: int, n_boot: int, seed: int) -> None:
