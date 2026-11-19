@@ -1,0 +1,25 @@
+{
+ "networks": {
+  "2024": "{\"seeds\": [20261119, 20261120, 20261121, 20261122, 20261123], \"per_seed\": [{\"best_val_pinball\": 0.18508146703243256, \"epochs\": 34.0}, {\"best_val_pinball\": 0.1847221702337265, \"epochs\": 27.0}, {\"best_val_pinball\": 0.185592919588089, \"epochs\": 26.0}, {\"best_val_pinball\": 0.18332113325595856, \"epochs\": 27.0}, {\"best_val_pinball\": 0.18487851321697235, \"epochs\": 26.0}], \"seconds\": 41.87936496734619, \"device\": \"NVIDIA GeForce RTX 3080 Laptop GPU\"}",
+  "2025": "{\"seeds\": [20261119, 20261120, 20261121, 20261122, 20261123], \"per_seed\": [{\"best_val_pinball\": 0.20314937829971313, \"epochs\": 13.0}, {\"best_val_pinball\": 0.19564953446388245, \"epochs\": 49.0}, {\"best_val_pinball\": 0.19944779574871063, \"epochs\": 25.0}, {\"best_val_pinball\": 0.19841107726097107, \"epochs\": 27.0}, {\"best_val_pinball\": 0.1992466002702713, \"epochs\": 41.0}], \"seconds\": 26.373047828674316, \"device\": \"NVIDIA GeForce RTX 3080 Laptop GPU\"}",
+  "2026": "{\"seeds\": [20261119, 20261120, 20261121, 20261122, 20261123], \"per_seed\": [{\"best_val_pinball\": 0.19444631040096283, \"epochs\": 17.0}, {\"best_val_pinball\": 0.19612069427967072, \"epochs\": 18.0}, {\"best_val_pinball\": 0.191954106092453, \"epochs\": 32.0}, {\"best_val_pinball\": 0.19424566626548767, \"epochs\": 17.0}, {\"best_val_pinball\": 0.19286206364631653, \"epochs\": 20.0}], \"seconds\": 25.741872310638428, \"device\": \"NVIDIA GeForce RTX 3080 Laptop GPU\"}"
+ },
+ "provenance": {
+  "generated_at": "2026-11-19T01:51:40.637610+00:00",
+  "git_dirty": true,
+  "git_sha": "680a34bc6061ed6597442cc29e9a8dcd0a7097e4",
+  "gold_sha256": "8124c86c6f3ff55c40184f85be06b54a9ed289cdba1a625347efe4809544a1db",
+  "label": "development, leave-one-summer-out; not pre-registered; N candidates tried (see plan and bake-off)",
+  "library_versions": {
+   "lightgbm": "4.7.0",
+   "numpy": "2.5.4",
+   "polars": "2.0.0",
+   "scikit-learn": "1.9.1",
+   "scipy": "1.18.1",
+   "scoringrules": "0.12.0"
+  },
+  "python": "3.13.15",
+  "script": "stage2_c5.py",
+  "seed": 20261119
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "cpu": "AMD Ryzen 9 5900HX, 8 cores",
+ "finished": false,
+ "lower_bound_seconds": 700,
+ "note": "TabPFN v2 on CPU, 10,000-row context, one call of 98 rows with the package's CPU guard overridden (TABPFN_ALLOW_CPU_LARGE_DATASET=1): the call had not returned when the 1,000 s limit of the run ended it, after the 1,000-row measurement had finished (about 13 minutes of that single call)."
+}

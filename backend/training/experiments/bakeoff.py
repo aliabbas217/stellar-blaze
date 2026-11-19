@@ -504,15 +504,17 @@ def _d_notes(verdicts: Sequence[Verdict]) -> dict[str, str]:
         f"{sec(repo, 'lightgbm_classifier_150x7_98_rows')} for 98 rows; new serving code",
         "C5 (quantile network)": "needs torch in the serving image (the `drn` group of ADR 0018, not in the lock); "
         f"CPU forward of the five seeds: {sec(research, 'qnet_5_seeds_cpu_98_rows')} for 98 rows",
-        "C6 (TabPFN v2)": "the package refuses CPU inference above 1,000 context rows by default; with its guard "
-        f"overridden: {sec(research, 'tabpfn_v2_cpu_predict_98_rows')} per request of 98 rows with a 10,000-row "
-        "context; weights: Prior Labs License (attribution clause)",
+        "C6 (TabPFN v2)": "the package refuses CPU inference above 1,000 context rows by default; at a 1,000-row "
+        f"context a request of 98 rows takes {sec(research, 'tabpfn_v2_cpu_predict_98_rows_context_1000')}, and at the "
+        "10,000-row context used here one request had not finished after more than 700 s; weights: Prior Labs License "
+        "(attribution clause)",
     }
     return {v.candidate: notes.get(v.candidate, "not measured") for v in verdicts}
 
 
 def _latency_lines() -> list[str]:
     repo, research = _read("latency_repo.json"), _read("latency_research.json")
+    big = _read("latency_tabpfn_context10000.json")
     if not repo and not research:
         return ["Latency was not measured (no `latency_*.json`).", ""]
     lines = ["| Learner (CPU, one request of 98 rows unless stated) | Median seconds |", "|---|---|"]
@@ -520,6 +522,10 @@ def _latency_lines() -> list[str]:
         if src:
             for k, v in src["seconds"].items():
                 lines.append(f"| {k} | {v:.4f} |")
+    if big and not big["finished"]:
+        lines.append(
+            f"| tabpfn_v2_cpu_predict_98_rows_context_10000 | not finished: more than {big['lower_bound_seconds']} s |"
+        )
     lines.append("")
     return lines
 

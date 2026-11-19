@@ -1,0 +1,8 @@
+{
+ "cpu": "AMD Ryzen 9 5900HX, 8 cores",
+ "repeats": 7,
+ "seconds": {
+  "qnet_5_seeds_cpu_98_rows": 0.001388799981214106,
+  "tabpfn_v2_cpu_predict_98_rows_context_1000": 52.612299900036305
+ }
+}

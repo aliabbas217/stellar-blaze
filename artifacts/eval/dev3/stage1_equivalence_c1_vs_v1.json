@@ -1,0 +1,26 @@
+{
+ "max_abs_crps_gap": 1.7763568394002505e-15,
+ "max_abs_crps_gap_t": 0.0,
+ "max_abs_crps_gap_td": 4.440892098500626e-16,
+ "max_abs_crps_gap_wind": 1.7763568394002505e-15,
+ "provenance": {
+  "generated_at": "2026-11-19T01:27:02.163771+00:00",
+  "git_dirty": true,
+  "git_sha": "680a34bc6061ed6597442cc29e9a8dcd0a7097e4",
+  "gold_sha256": "8124c86c6f3ff55c40184f85be06b54a9ed289cdba1a625347efe4809544a1db",
+  "label": "development, leave-one-summer-out; not pre-registered; N candidates tried (see plan and bake-off)",
+  "library_versions": {
+   "lightgbm": "4.7.0",
+   "numpy": "2.5.4",
+   "polars": "2.0.0",
+   "scikit-learn": "1.9.1",
+   "scipy": "1.18.1",
+   "scoringrules": "0.12.0"
+  },
+  "python": "3.13.15",
+  "script": "stage1.py",
+  "seed": 20261119
+ },
+ "rows_compared": 3753,
+ "same_recipe": true
+}

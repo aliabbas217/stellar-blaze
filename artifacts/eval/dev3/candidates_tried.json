@@ -1,0 +1,421 @@
+[
+ {
+  "candidate": "C1",
+  "counted_in_N": true,
+  "digest": "ea3873ca",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C1/v1-refit",
+  "kind": "candidate",
+  "note": "v1 recipe (corrector-v1.toml) refit on the two other summers",
+  "recorded_at": "2026-11-19T01:30:51.527135+00:00",
+  "variant": "v1-refit"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": true,
+  "digest": "f9df1d64",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14",
+  "kind": "candidate",
+  "note": "C1 plus recent-error features, windows (3, 7, 14) days (9 columns)",
+  "recorded_at": "2026-11-19T01:37:16.438928+00:00",
+  "variant": "k3-7-14"
+ },
+ {
+  "candidate": "C2",
+  "counted_in_N": true,
+  "digest": "574bd2dc",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C2/isotonic",
+  "kind": "candidate",
+  "note": "C1 plus isotonic recalibration of P(High), nested OOF on the training summers",
+  "recorded_at": "2026-11-19T01:48:35.357039+00:00",
+  "variant": "isotonic"
+ },
+ {
+  "candidate": "C2",
+  "counted_in_N": true,
+  "digest": "d74ed5af",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C2/beta",
+  "kind": "candidate",
+  "note": "C1 plus beta recalibration of P(High), nested OOF on the training summers",
+  "recorded_at": "2026-11-19T01:48:35.366967+00:00",
+  "variant": "beta"
+ },
+ {
+  "candidate": "C4",
+  "counted_in_N": true,
+  "digest": "f3b17e14",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C4/C4a",
+  "kind": "candidate",
+  "note": "direct LightGBM classifier on the real event, recent errors k=3,7,14; 8 configs chosen inside the training summers",
+  "recorded_at": "2026-11-19T01:51:35.091705+00:00",
+  "variant": "C4a"
+ },
+ {
+  "candidate": "C4",
+  "counted_in_N": true,
+  "digest": "47ce8db3",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C4/C4ai",
+  "kind": "candidate",
+  "note": "C4a plus nested isotonic map (calibration variant of the same fit)",
+  "recorded_at": "2026-11-19T01:51:35.102470+00:00",
+  "variant": "C4ai"
+ },
+ {
+  "candidate": "C5",
+  "counted_in_N": true,
+  "digest": "83821c17",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C5/qnet-5seed",
+  "kind": "candidate",
+  "note": "multi-output quantile network, station embedding, C3 features, 5 seeds",
+  "recorded_at": "2026-11-19T01:51:40.396015+00:00",
+  "variant": "qnet-5seed"
+ },
+ {
+  "candidate": "C4",
+  "counted_in_N": true,
+  "digest": "1d112700",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C4/C4b",
+  "kind": "candidate",
+  "note": "direct LightGBM classifier on the real event, no recent errors; 8 configs chosen inside the training summers",
+  "recorded_at": "2026-11-19T01:53:53.093212+00:00",
+  "variant": "C4b"
+ },
+ {
+  "candidate": "C4",
+  "counted_in_N": true,
+  "digest": "f18e1641",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C4/C4bi",
+  "kind": "candidate",
+  "note": "C4b plus nested isotonic map (calibration variant of the same fit)",
+  "recorded_at": "2026-11-19T01:53:53.103856+00:00",
+  "variant": "C4bi"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "27ab4294",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L7-M200-N150",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T02:00:08.149287+00:00",
+  "variant": "k3-7-14-L7-M200-N150"
+ },
+ {
+  "candidate": "C6",
+  "counted_in_N": true,
+  "digest": "8653fc8a",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C6/tabpfn-v2",
+  "kind": "candidate",
+  "note": "TabPFN v2 classifier (Prior Labs License weights), 10,000-row context",
+  "recorded_at": "2026-11-19T02:02:37.536743+00:00",
+  "variant": "tabpfn-v2"
+ },
+ {
+  "candidate": "C7",
+  "counted_in_N": true,
+  "digest": "ae88bf88",
+  "folds_run": [
+   2025,
+   2026
+  ],
+  "id": "C7/aifs",
+  "kind": "candidate",
+  "note": "C3 plus AIFS and IFS-minus-AIFS features; folds 2025 and 2026 only (flagged)",
+  "recorded_at": "2026-11-19T02:08:00.746001+00:00",
+  "variant": "aifs"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "3ffdc767",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L7-M200-N400",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T02:10:39.942513+00:00",
+  "variant": "k3-7-14-L7-M200-N400"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "ecff20b0",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L7-M1000-N400",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T02:21:52.356522+00:00",
+  "variant": "k3-7-14-L7-M1000-N400"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "0645fcc6",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L15-M200-N150",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T02:31:08.442581+00:00",
+  "variant": "k3-7-14-L15-M200-N150"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "0ebc37bd",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L15-M200-N400",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T02:47:42.631719+00:00",
+  "variant": "k3-7-14-L15-M200-N400"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "d9da787a",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L15-M1000-N150",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T02:57:52.344852+00:00",
+  "variant": "k3-7-14-L15-M1000-N150"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "4e0d362f",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3-7-14-L15-M1000-N400",
+  "kind": "spread",
+  "note": "registered-grid configuration of the finalist",
+  "recorded_at": "2026-11-19T03:09:47.694589+00:00",
+  "variant": "k3-7-14-L15-M1000-N400"
+ },
+ {
+  "candidate": "C1",
+  "counted_in_N": false,
+  "digest": "439239cf",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C1/C1cl-leave-one-cluster-out",
+  "kind": "regime-c",
+  "note": "finalist check, six clusters x three folds",
+  "recorded_at": "2026-11-19T03:09:54.742958+00:00",
+  "variant": "C1cl-leave-one-cluster-out"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "19f12a74",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/C3cl-leave-one-cluster-out",
+  "kind": "regime-c",
+  "note": "finalist check, six clusters x three folds",
+  "recorded_at": "2026-11-19T03:09:54.760124+00:00",
+  "variant": "C3cl-leave-one-cluster-out"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": true,
+  "digest": "35899278",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k3",
+  "kind": "candidate",
+  "note": "C1 plus recent-error features, windows (3,) days (3 columns)",
+  "recorded_at": "2026-11-19T03:20:17.035497+00:00",
+  "variant": "k3"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": true,
+  "digest": "1cf79d77",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k7",
+  "kind": "candidate",
+  "note": "C1 plus recent-error features, windows (7,) days (3 columns)",
+  "recorded_at": "2026-11-19T03:24:11.932932+00:00",
+  "variant": "k7"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": true,
+  "digest": "4c09d12d",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/k14",
+  "kind": "candidate",
+  "note": "C1 plus recent-error features, windows (14,) days (3 columns)",
+  "recorded_at": "2026-11-19T03:28:07.926356+00:00",
+  "variant": "k14"
+ },
+ {
+  "candidate": "C0",
+  "counted_in_N": false,
+  "digest": "2876baa2",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0/reference",
+  "kind": "reference",
+  "note": "raw IFS forecast through the zone engine, margin swept; the benchmark (no model)",
+  "recorded_at": "2026-11-19T03:53:00.768396+00:00",
+  "variant": "reference"
+ },
+ {
+  "candidate": "C0W",
+  "counted_in_N": false,
+  "digest": "494b64dc",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0W/reference",
+  "kind": "reference",
+  "note": "raw IFS WBGT swept (added after Stage 0; no model)",
+  "recorded_at": "2026-11-19T03:53:00.782221+00:00",
+  "variant": "reference"
+ },
+ {
+  "candidate": "C0P",
+  "counted_in_N": false,
+  "digest": "330b6da0",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0P/reference",
+  "kind": "reference",
+  "note": "C0's score as an isotonic probability fitted on the two training summers (calibration reference)",
+  "recorded_at": "2026-11-19T03:53:00.794225+00:00",
+  "variant": "reference"
+ },
+ {
+  "candidate": "C0S",
+  "counted_in_N": false,
+  "digest": "d0638f4a",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0S/reference",
+  "kind": "reference",
+  "note": "C0 per airport, isotonic (plan amendment 1)",
+  "recorded_at": "2026-11-19T03:53:00.805699+00:00",
+  "variant": "reference"
+ },
+ {
+  "candidate": "C0B",
+  "counted_in_N": false,
+  "digest": "ebd292ad",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0B/reference",
+  "kind": "reference",
+  "note": "C0 after a static per-airport bias correction of the raw TWL (plan amendment 2)",
+  "recorded_at": "2026-11-19T03:53:00.819999+00:00",
+  "variant": "reference"
+ }
+]

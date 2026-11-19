@@ -1,0 +1,10 @@
+{
+ "cpu": "AMD Ryzen 9 5900HX, 8 cores",
+ "repeats": 7,
+ "seconds": {
+  "lightgbm_classifier_150x7_98_rows": 0.00013150006998330355,
+  "lightgbm_classifier_400x15_98_rows": 0.0002896999940276146,
+  "v1_correct_686_rows": 0.4646651999792084,
+  "v1_correct_98_rows": 0.12896609993185848
+ }
+}
