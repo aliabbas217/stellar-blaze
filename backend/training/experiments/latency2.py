@@ -58,11 +58,13 @@ def main() -> None:
         corrector._config = corrector._config.model_copy(update={"n_joint_samples": n})  # noqa: SLF001 - timing only
         for label, frame in frames.items():
             gfs_rows = gfs.filter(pl.col("valid_time").is_in(frame["valid_time"].implode()))
-            out[f"v1_correct_{label}_n{n}"] = _median(
-                lambda f=frame, g=gfs_rows: corrector.correct(
+
+            def correct(f: pl.DataFrame = frame, g: pl.DataFrame = gfs_rows) -> object:
+                return corrector.correct(
                     ifs=_forecast_frame(f), gfs=_forecast_frame(g), history=history, history_ifs=None
                 )
-            )
+
+            out[f"v1_correct_{label}_n{n}"] = _median(correct)
             log(f"correct {label} n={n}: {out[f'v1_correct_{label}_n{n}']:.3f} s")
             base = np.stack(
                 [
@@ -74,9 +76,11 @@ def main() -> None:
             )
             samples = base[:, None, :] + rng.normal(scale=[1.0, 1.0, 0.5], size=(frame.height, n, 3))
             samples[:, :, 2] = np.maximum(samples[:, :, 2], 0.0)
-            out[f"twl_solve_{label}_n{n}"] = _median(
-                lambda f=frame, s=samples: forward_effective(f, s, ruleset=frozen.ruleset, params=frozen.params)
-            )
+
+            def solve(f: pl.DataFrame = frame, s: np.ndarray = samples) -> object:
+                return forward_effective(f, s, ruleset=frozen.ruleset, params=frozen.params)
+
+            out[f"twl_solve_{label}_n{n}"] = _median(solve)
             log(f"twl {label} n={n}: {out[f'twl_solve_{label}_n{n}']:.3f} s")
     path = Path(__file__).resolve().parents[3] / "artifacts" / "eval" / "dev3" / "latency_samples.json"
     write_json(

@@ -20,7 +20,7 @@ from training.experiments.analysis import FrontierSpec, analyse
 from training.experiments.c0n import c0n_frame
 from training.experiments.common import ALL_SUMMERS, STATIONS_ORDER, log, provenance
 from training.experiments.d1 import add_truth_distance, profile_scope
-from training.experiments.foldrun import CACHE, FOLDS, Context, load_context
+from training.experiments.foldrun import CACHE, FOLDS, Context, load_context, record_candidate
 from training.experiments.report import (
     OUT,
     SCOPES,
@@ -256,8 +256,26 @@ def run_reports(
 ) -> None:
     """Write ``frontier_<tag>``, ``calibration_<tag>``, ``crps_<tag>`` and ``alerts_<tag>`` for the round-2 methods."""
     frame, methods = round2_frame(ctx, models=models, smoothed=smoothed, blends=blends)
+    record_candidate(
+        "C0N",
+        "reference",
+        "reference",
+        "C0 with T, Td and wind shifted by OLS slopes times the morning's error",
+        counted=False,
+    )
+    for base in smoothed:
+        record_candidate(
+            f"{base}+S1", "s1", "candidate", f"{base} score replaced by its centered 3-hour mean over hours 06-14 UTC"
+        )
+    for label, base in blends:
+        record_candidate(
+            label,
+            f"blend-{base}-c0w",
+            "candidate",
+            f"equal-weight empirical-CDF rank average of {base} and C0W, nested out-of-fold isotonic probability",
+        )
     prov = provenance(extra={"methods": list(methods.scores), "tag": tag, "round": 2})
-    references = ("C0", "C0W", "C0S", "C0N", "C1", "C3")
+    references = ("C0", "C0W", "C0S", "C0N", "C1", "C3", "C8")
     write_split(
         OUT / f"frontier_{tag}", prov, frontier_parallel(frame, methods.scores, references=references, workers=workers)
     )

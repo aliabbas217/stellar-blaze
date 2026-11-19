@@ -16,6 +16,7 @@ from training.experiments.common import ALL_SUMMERS, log
 from training.experiments.foldrun import FOLDS, Context, FoldSpec, load_context, record_candidate, run_fold
 from training.experiments.same_day import SAME_DAY_COLUMNS, SAME_DAY_KEYS, same_day_features, same_day_violations
 from training.experiments.stage1 import recent_features
+from training.experiments.stage2_c7 import AIFS_COLUMNS, aifs_features
 
 __all__ = ["C3_NAME", "C8_NAME", "c8_extra", "main", "nested_specs"]
 
@@ -46,7 +47,7 @@ def nested_specs() -> tuple[FoldSpec, ...]:
 def main() -> None:
     """Dispatch the round-2 runs."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested"])
+    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested", "c10"])
     parser.add_argument("model", nargs="?", choices=["c3", "c8"])
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--force", action="store_true")
@@ -91,6 +92,29 @@ def main() -> None:
             )
         record_candidate(
             "C3", "n500", "candidate", "C3 (k = 3, 7, 14) with 500 joint samples instead of 50 (a serving setting)"
+        )
+    elif args.what == "c10":
+        extra, columns = c8_extra(ctx)
+        rows = aifs_features(ctx)
+        for spec in FOLDS:
+            if spec.held_out == 2024:  # AIFS has no 2024 forecasts (ADR 0020)
+                continue
+            run_fold(
+                "C10",
+                spec,
+                ctx,
+                extra=extra,
+                extra_columns=(*columns, *AIFS_COLUMNS),
+                extra_rows=rows,
+                force=args.force,
+                workers=args.workers,
+            )
+        record_candidate(
+            "C10",
+            "c8-aifs",
+            "candidate",
+            "C8 plus the AIFS features of C7; folds 2025 and 2026 only",
+            folds=(2025, 2026),
         )
     else:
         if args.model is None:

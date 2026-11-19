@@ -61,12 +61,12 @@ def fa_markdown(table: Mapping[str, Any], methods: Sequence[str], *, lead: int, 
     """Markdown lines of the table (one block per scope and POD target)."""
     tried = "?" if n_tried is None else str(n_tried)
     label = LABEL.replace("N candidates tried", f"{tried} candidates tried")
-    lines = [f"*{label}; lead {lead}; false-alarm hours per summer.*", ""]
+    lines = [f"*{label}; lead {lead}; false-alarm hours per summer; reduction against C0 positive = fewer.*", ""]
     for scope, name in (("OMAA", "OMAA"), ("ALL8", "8 airports pooled")):
         lines += [
             f"{name}:",
             "",
-            "| method | h at POD 0.80 | vs C0 | h at POD 0.90 | vs C0 |",
+            "| method | h at POD 0.80 | reduction vs C0 | h at POD 0.90 | reduction vs C0 |",
             "|---|---|---|---|---|",
         ]
         for m in methods:

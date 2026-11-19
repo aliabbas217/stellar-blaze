@@ -11,6 +11,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
+from training.experiments.bakeoff2 import round2_lines, split_ledger
 from training.experiments.common import ALL_SUMMERS, REPO_ROOT
 from training.experiments.release import POOLED, Candidate, Verdict, evaluate
 from training.experiments.resultio import read_results
@@ -534,6 +535,7 @@ def main() -> None:
     """Write the document for the result files of the run ``tag``."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag")
+    parser.add_argument("--round2", default=None, help="tag of the round-2 result files (appends the round-2 part)")
     args = parser.parse_args()
     tag = args.tag
     fr = _stem(f"frontier_{tag}")
@@ -542,7 +544,8 @@ def main() -> None:
     cal = _stem(f"calibration_{tag}")["results"]
     crps = _stem(f"crps_{tag}")["results"]
     alerts = _stem(f"alerts_{tag}")["results"]
-    ledger = _read("candidates_tried.json")
+    full_ledger = _read("candidates_tried.json")
+    ledger, round2_ledger = split_ledger(full_ledger)  # round 1's part states round 1's own N
     counted = [e for e in ledger if e["counted_in_N"]]
     verdicts = [evaluate(c, tag) for c in CANDIDATES if c.rank in methods]
     d_notes = _d_notes(verdicts)
@@ -737,6 +740,9 @@ def main() -> None:
         "site and are "
         "noisy.",
     ]
+    if args.round2:
+        n_tried = sum(1 for e in full_ledger if e["counted_in_N"])
+        lines += round2_lines(args.round2, n_tried, round2_ledger)
     DOC.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
