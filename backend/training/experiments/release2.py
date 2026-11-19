@@ -33,23 +33,31 @@ _USES_MORNING: Final = frozenset({"C8", "C8@500", "C8+S1", "C9b"})
 _REFERENCES: Final = ("C0", "C0W", "C0S", "C0N", "C3")
 
 
-def _latency_text(name: str, base: dict[str, float], samples: dict[str, float]) -> str:
-    n500 = name.endswith("@500")
-    c98 = base.get("v1_correct_98_rows")
-    c686 = base.get("v1_correct_686_rows")
-    text = (
-        f"v1 `correct` on CPU, 50 samples: {c98:.3f} s (98 rows), {c686:.3f} s (686 rows); "
-        "planner ceiling 3 s (ADR 0011)"
+CEILING_S: Final = 3.0
+
+
+def _suffix(name: str) -> str:
+    return "n500" if name.endswith("@500") else "n50"
+
+
+def _total_98(name: str, samples: dict[str, float]) -> float | None:
+    """CPU seconds of `correct` plus the TWL solve of the joint samples for 98 rows (one request)."""
+    suffix = _suffix(name)
+    keys = (f"v1_correct_98_rows_{suffix}", f"twl_solve_98_rows_{suffix}")
+    return sum(samples[k] for k in keys) if all(k in samples for k in keys) else None
+
+
+def _latency_text(name: str, samples: dict[str, float]) -> str:
+    suffix = _suffix(name)
+    n = suffix.removeprefix("n")
+    if not samples:
+        return "not measured (no latency_samples.json)"
+    return (
+        f"{n} joint samples, CPU: v1 `correct` {samples[f'v1_correct_98_rows_{suffix}']:.3f} s (98 rows), "
+        f"{samples[f'v1_correct_686_rows_{suffix}']:.3f} s (686 rows) plus the TWL solve of the samples "
+        f"{samples[f'twl_solve_98_rows_{suffix}']:.3f} s (98 rows), {samples[f'twl_solve_686_rows_{suffix}']:.3f} s "
+        f"(686 rows); judged on the 98-row request against the planner's {CEILING_S:.0f} s ceiling (ADR 0011)"
     )
-    if n500 and samples:
-        text += (
-            f"; 500 samples (`correct` with n_joint_samples=500): "
-            f"{samples['v1_correct_98_rows_n500']:.3f} s (98 rows), "
-            f"{samples['v1_correct_686_rows_n500']:.3f} s (686 rows); TWL solve of 500 samples: "
-            f"{samples['twl_solve_98_rows_n500']:.3f} s (98 rows), "
-            f"{samples['twl_solve_686_rows_n500']:.3f} s (686 rows)"
-        )
-    return text
 
 
 def _against_references(frontier: dict[str, Any], method: str) -> dict[str, Any]:
@@ -123,7 +131,6 @@ def main() -> None:
     parser.add_argument("tag", nargs="?", default="round2")
     args = parser.parse_args()
     frontier, _, _ = load(args.tag)
-    base = json.loads((OUT / "latency_repo.json").read_text(encoding="utf-8"))["seconds"]
     samples_path = Path(OUT / "latency_samples.json")
     samples = json.loads(samples_path.read_text(encoding="utf-8"))["seconds"] if samples_path.exists() else {}
     ledger = json.loads((OUT / "candidates_tried.json").read_text(encoding="utf-8"))
@@ -133,16 +140,22 @@ def main() -> None:
         if f"{candidate.rank}:auc" not in frontier[f"ALL8|lead1|{POOLED}"]["point"]:
             results[candidate.name] = {"run": False, "note": "not in this run's result files"}
             continue
+        total = _total_98(candidate.name, samples)
+        d_ok = None if total is None else total <= CEILING_S
         verdict = evaluate(
             candidate,
             args.tag,
-            latency=_latency_text(candidate.name, base, samples),
+            latency=_latency_text(candidate.name, samples) if total is not None else None,
             licence=(
                 "LightGBM (MIT), scikit-learn (BSD-3-Clause), polars (MIT): commercial use permitted; no new dependency"
             ),
         )
         entry = asdict(verdict)
-        entry["qualifies"] = verdict.qualifies
+        entry["d"] = d_ok
+        entry["d_detail"]["total_98_rows_s"] = total
+        entry["d_detail"]["ceiling_s"] = CEILING_S
+        entry["d_detail"]["latency"] = _latency_text(candidate.name, samples)
+        entry["qualifies"] = bool(verdict.a and verdict.b and verdict.c is not False and d_ok is True)
         entry["uses_the_mornings_observations"] = (
             candidate.name.removesuffix(" (round 1, for context)") in _USES_MORNING
         )

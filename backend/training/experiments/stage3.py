@@ -12,8 +12,17 @@ from typing import Final
 
 import polars as pl
 
-from training.experiments.common import ALL_SUMMERS, log
-from training.experiments.foldrun import FOLDS, Context, FoldSpec, load_context, record_candidate, run_fold
+from training.experiments.common import ALL_SUMMERS, log, provenance, write_json
+from training.experiments.foldrun import (
+    CACHE,
+    FOLDS,
+    Context,
+    FoldSpec,
+    load_context,
+    record_candidate,
+    run_fold,
+)
+from training.experiments.report import OUT
 from training.experiments.same_day import SAME_DAY_COLUMNS, SAME_DAY_KEYS, same_day_features, same_day_violations
 from training.experiments.stage1 import recent_features
 from training.experiments.stage2_c7 import AIFS_COLUMNS, aifs_features
@@ -39,6 +48,32 @@ def c8_extra(ctx: Context) -> tuple[pl.DataFrame, tuple[str, ...]]:
     return merged, (*c3_columns, *SAME_DAY_COLUMNS)
 
 
+def n500_equivalence() -> dict[str, object]:
+    """The 500-sample runs against their 50-sample twins: same fit means the CRPS columns agree to the last digit.
+
+    Only the draws differ, so ``p_high`` is allowed to differ (and is reported: mean absolute difference).
+    """
+    out: dict[str, object] = {}
+    for model, base_name in (("C3", C3_NAME), ("C8", C8_NAME)):
+        worst = 0.0
+        diff_p: list[float] = []
+        for spec in FOLDS:
+            tag = f"__{spec.held_out}__train{'-'.join(str(s) for s in spec.train)}.parquet"
+            a = pl.read_parquet(CACHE / f"{base_name}{tag}")
+            b = pl.read_parquet(CACHE / f"{base_name}_n500{tag}")
+            joined = a.join(b, on=["station", "valid_time", "lead_days"], suffix="_500", validate="1:1")
+            for col in ("crps_t", "crps_td", "crps_wind"):
+                gap = (joined[col] - joined[f"{col}_500"]).abs().drop_nans().drop_nulls().max()
+                worst = max(worst, float(gap) if gap is not None else 0.0)  # type: ignore[arg-type]
+            diff_p.append(float((joined["p_high"] - joined["p_high_500"]).abs().drop_nans().drop_nulls().mean()))  # type: ignore[arg-type]
+        out[model] = {
+            "max_abs_crps_gap": worst,
+            "same_fit": worst < 1e-9,
+            "mean_abs_p_high_difference_by_fold": diff_p,
+        }
+    return out
+
+
 def nested_specs() -> tuple[FoldSpec, ...]:
     """One training summer, one scored summer: the six out-of-fold fits the isotonic maps of C2 and C9 are fitted on."""
     return tuple(FoldSpec(held, (trainer,)) for held in ALL_SUMMERS for trainer in ALL_SUMMERS if trainer != held)
@@ -47,7 +82,7 @@ def nested_specs() -> tuple[FoldSpec, ...]:
 def main() -> None:
     """Dispatch the round-2 runs."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested", "c10"])
+    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested", "c10", "check-500"])
     parser.add_argument("model", nargs="?", choices=["c3", "c8"])
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--force", action="store_true")
@@ -93,6 +128,10 @@ def main() -> None:
         record_candidate(
             "C3", "n500", "candidate", "C3 (k = 3, 7, 14) with 500 joint samples instead of 50 (a serving setting)"
         )
+    elif args.what == "check-500":
+        report = n500_equivalence()
+        write_json(OUT / "stage3_n500_equivalence.json", {"provenance": provenance(), **report})
+        log(f"n500 equivalence: {report}")
     elif args.what == "c10":
         extra, columns = c8_extra(ctx)
         rows = aifs_features(ctx)

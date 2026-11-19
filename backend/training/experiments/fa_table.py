@@ -91,6 +91,7 @@ def main() -> None:
     parser.add_argument("tag")
     parser.add_argument("--methods", required=True)
     parser.add_argument("--append-progress", default=None, help="heading of the block appended to progress.md")
+    parser.add_argument("--progress-methods", default=None, help="the subset of methods shown in that block")
     args = parser.parse_args()
     methods = [m for m in args.methods.split(",") if m]
     _, frontier = read_results(OUT / f"frontier_{args.tag}")
@@ -101,7 +102,8 @@ def main() -> None:
     if args.append_progress:
         block = ["", f"### {args.append_progress}", ""]
         for lead in (1, 2):
-            block += fa_markdown(results[f"lead{lead}"], methods, lead=lead, n_tried=n_tried)
+            shown = [m for m in (args.progress_methods or args.methods).split(",") if m]
+            block += fa_markdown(results[f"lead{lead}"], shown, lead=lead, n_tried=n_tried)
         path = Path(RESEARCH_DIR) / "progress.md"
         with path.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write("\n".join(block) + "\n")

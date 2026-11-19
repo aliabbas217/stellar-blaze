@@ -372,6 +372,39 @@ def _against_lines(doc: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _c10_lines(rel: Mapping[str, Any] | None) -> list[str]:
+    """C10 (C8 plus AIFS), folds 2025 and 2026 only: POD against C0 per summer and pooled, and the two-fold reading."""
+    doc = _stem("frontier_r2_c10")
+    if doc is None:
+        return ["C10 was not run (no `frontier_r2_c10`).", ""]
+    f = doc["results"]
+    lines = [
+        "Folds 2025 and 2026 only (AIFS has no 2024 forecasts, ADR 0020); each cell: POD minus C0 at the balanced and "
+        "the protective budget, paired 95% interval; AUC pooled over the two summers.",
+        "",
+        "| Method | 2025 | 2026 | 2025+2026 | AUC pooled |",
+        "|---|---|---|---|---|",
+    ]
+    for scope in ("ALL8", "OMAA"):
+        for m, label in (("C1", "C1"), ("C3_k3-7-14", "C3"), ("C8", "C8"), ("C10", "C10 (C8 + AIFS)")):
+            keys = [f"{scope}|lead1|{y}" for y in ("2025", "2026", "2025+2026")]
+            if f"{m}:auc" not in f[keys[0]]["point"]:
+                continue
+            cells = [f"{_cell(f, k, m, 'd_pod_bal')}<br>{_cell(f, k, m, 'd_pod_prot')}" for k in keys]
+            lines.append(f"| {scope}: {label} | " + " | ".join(cells) + f" | {_pt(f, keys[-1], m, 'auc'):.3f} |")
+    lines.append("")
+    entry = (rel or {}).get("candidates", {}).get("C10")
+    if entry:
+        lines.append(
+            f'Rule, read as "both of the 2 summers": (a) {"holds" if entry["a"] else "FAILS"}, (b) '
+            f"{'holds' if entry['b'] else 'FAILS'}, (c) {'holds' if entry['c'] else 'FAILS'}; clause (d) is not "
+            "established (the AIFS feed would be a new serving input); a two-fold result is a direction, not a release "
+            "candidate."
+        )
+        lines.append("")
+    return lines
+
+
 def _latency_lines(lat: Mapping[str, Any] | None) -> list[str]:
     if lat is None:
         return ["The 500-sample latency was not measured (no `latency_samples.json`).", ""]
@@ -512,6 +545,9 @@ def round2_lines(tag: str, n_tried: int, round2_ledger: Sequence[Mapping[str, An
         "### R5.3 Against the strongest no-AI references",
         "",
         *(_against_lines(rel) if rel is not None else []),
+        "### R5.4 C10 (C8 plus AIFS features), two folds",
+        "",
+        *_c10_lines(rel),
         "## R6. Calibration (ECE, Brier in parentheses), lead 1",
         "",
     ]
