@@ -417,5 +417,184 @@
   "note": "C0 after a static per-airport bias correction of the raw TWL (plan amendment 2)",
   "recorded_at": "2026-11-19T03:53:00.819999+00:00",
   "variant": "reference"
+ },
+ {
+  "candidate": "C8",
+  "counted_in_N": true,
+  "digest": "7d7d5a86",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C8/same-day-refresh",
+  "kind": "candidate",
+  "note": "C3 plus six same-day features (hours 02-05 UTC of the issue date); 50 samples",
+  "recorded_at": "2026-11-19T10:27:24.982679+00:00",
+  "variant": "same-day-refresh"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": false,
+  "digest": "a165e93d",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/nested-single-summer",
+  "kind": "reference",
+  "note": "fits on one training summer scoring the other: the out-of-fold scores of the C9 blends",
+  "recorded_at": "2026-11-19T10:34:57.776571+00:00",
+  "variant": "nested-single-summer"
+ },
+ {
+  "candidate": "C8",
+  "counted_in_N": false,
+  "digest": "b57ca2c5",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C8/nested-single-summer",
+  "kind": "reference",
+  "note": "fits on one training summer scoring the other: the out-of-fold scores of the C9 blends",
+  "recorded_at": "2026-11-19T10:41:31.768281+00:00",
+  "variant": "nested-single-summer"
+ },
+ {
+  "candidate": "C10",
+  "counted_in_N": true,
+  "digest": "ae7a1dbb",
+  "folds_run": [
+   2025,
+   2026
+  ],
+  "id": "C10/c8-aifs",
+  "kind": "candidate",
+  "note": "C8 plus the AIFS features of C7; folds 2025 and 2026 only",
+  "recorded_at": "2026-11-19T10:58:01.706489+00:00",
+  "variant": "c8-aifs"
+ },
+ {
+  "candidate": "C3",
+  "counted_in_N": true,
+  "digest": "fe68fdfb",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3/n500",
+  "kind": "candidate",
+  "note": "C3 (k = 3, 7, 14) with 500 joint samples instead of 50 (a serving setting)",
+  "recorded_at": "2026-11-19T11:05:02.409191+00:00",
+  "variant": "n500"
+ },
+ {
+  "candidate": "C8",
+  "counted_in_N": true,
+  "digest": "c86e445c",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C8/n500",
+  "kind": "candidate",
+  "note": "C8 with 500 joint samples instead of 50 (a serving setting)",
+  "recorded_at": "2026-11-19T11:27:44.601810+00:00",
+  "variant": "n500"
+ },
+ {
+  "candidate": "C0N",
+  "counted_in_N": false,
+  "digest": "04ca9638",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0N/reference",
+  "kind": "reference",
+  "note": "C0 with T, Td and wind shifted by OLS slopes times the morning's error",
+  "recorded_at": "2026-11-19T11:31:52.144641+00:00",
+  "variant": "reference"
+ },
+ {
+  "candidate": "C0+S1",
+  "counted_in_N": true,
+  "digest": "cb7bb1bc",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C0+S1/s1",
+  "kind": "candidate",
+  "note": "C0 score replaced by its centered 3-hour mean over hours 06-14 UTC",
+  "recorded_at": "2026-11-19T11:31:52.153369+00:00",
+  "variant": "s1"
+ },
+ {
+  "candidate": "C3+S1",
+  "counted_in_N": true,
+  "digest": "c1b52bba",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C3+S1/s1",
+  "kind": "candidate",
+  "note": "C3 score replaced by its centered 3-hour mean over hours 06-14 UTC",
+  "recorded_at": "2026-11-19T11:31:52.161993+00:00",
+  "variant": "s1"
+ },
+ {
+  "candidate": "C8+S1",
+  "counted_in_N": true,
+  "digest": "f8be5b24",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C8+S1/s1",
+  "kind": "candidate",
+  "note": "C8 score replaced by its centered 3-hour mean over hours 06-14 UTC",
+  "recorded_at": "2026-11-19T11:31:52.171375+00:00",
+  "variant": "s1"
+ },
+ {
+  "candidate": "C9a",
+  "counted_in_N": true,
+  "digest": "c7363c03",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C9a/blend-C3-c0w",
+  "kind": "candidate",
+  "note": "equal-weight empirical-CDF rank average of C3 and C0W, nested out-of-fold isotonic probability",
+  "recorded_at": "2026-11-19T11:31:52.180013+00:00",
+  "variant": "blend-C3-c0w"
+ },
+ {
+  "candidate": "C9b",
+  "counted_in_N": true,
+  "digest": "f37a9d09",
+  "folds_run": [
+   2024,
+   2025,
+   2026
+  ],
+  "id": "C9b/blend-C8-c0w",
+  "kind": "candidate",
+  "note": "equal-weight empirical-CDF rank average of C8 and C0W, nested out-of-fold isotonic probability",
+  "recorded_at": "2026-11-19T11:31:52.188768+00:00",
+  "variant": "blend-C8-c0w"
  }
 ]
