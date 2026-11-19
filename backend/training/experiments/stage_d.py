@@ -211,10 +211,25 @@ def development_scoreboard(ctx: Context, method_file: str, *, n_tried: int, uses
     from stellar_blaze.ml.scoreboards import BoardContext, warnings_scoreboard
     from training.experiments.events import FROZEN_RULESET_ID
 
-    fold = next(spec for spec in FOLDS if spec.held_out == 2026)
-    cache = pl.read_parquet(
-        CACHE / f"{method_file}__2026__train{'-'.join(str(x) for x in fold.train)}.parquet"
-    ).with_columns(pl.col("lead_days").cast(pl.Int64))
+    if method_file.startswith("blend:"):
+        # C9b: its isotonic probability stands in for the sample share (n_high = p, n_finite = 1), so the repo's P3
+        # reads "warn when the blend's calibrated probability is at least theta"
+        from training.experiments.round2 import round2_frame
+
+        label = method_file.removeprefix("blend:")
+        blended, _ = round2_frame(ctx, models=("C8",), smoothed=(), blends=((label, "C8"),))
+        cache = blended.select(
+            "station",
+            "valid_time",
+            "lead_days",
+            pl.col(f"s_{label}").alias("p_high"),
+            pl.when(pl.col(f"s_{label}").is_finite()).then(1.0).otherwise(0.0).alias("n_finite"),
+        )
+    else:
+        fold = next(spec for spec in FOLDS if spec.held_out == 2026)
+        cache = pl.read_parquet(
+            CACHE / f"{method_file}__2026__train{'-'.join(str(x) for x in fold.train)}.parquet"
+        ).with_columns(pl.col("lead_days").cast(pl.Int64))
     frame = scoring_all(ctx).filter((pl.col("station") == "OMAA") & (pl.col("summer") == 2026))
     rows = (
         frame.join(
@@ -224,7 +239,8 @@ def development_scoreboard(ctx: Context, method_file: str, *, n_tried: int, uses
             validate="1:1",
         )
         .with_columns(
-            (pl.col("p_high") * pl.col("n_finite")).alias("n_high"), pl.col("truth_ok").alias("has_joint_obs")
+            pl.when(pl.col("n_finite") > 0).then(pl.col("p_high") * pl.col("n_finite")).otherwise(0.0).alias("n_high"),
+            pl.col("truth_ok").alias("has_joint_obs"),
         )
         .select(
             "valid_time",

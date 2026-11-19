@@ -322,9 +322,13 @@ def _release_lines(doc: Mapping[str, Any]) -> list[str]:
         for stat, label in (("d_pod_bal", "balanced"), ("d_pod_prot", "protective")):
             d = e["a_detail"][stat]
             lo, hi = d["pooled_all8_ci"]
+            if "summers_above_zero" in d:
+                head = f"{d['summers_above_zero']}/3 summers above 0; pooled {d['pooled_all8']:+.3f}"
+            else:  # C10: two folds, "both of the 2"
+                per = ", ".join(f"{y}: {v:+.3f}" for y, v in d["per_summer_all8"].items())
+                head = f"{per} (two summers)"
             bits.append(
-                f"{label}: {d['summers_above_zero']}/3 summers above 0; pooled {d['pooled_all8']:+.3f} "
-                f"[{lo:+.3f}, {hi:+.3f}]; OMAA pooled {d['pooled_omaa_point']:+.4f} "
+                f"{label}: {head} [{lo:+.3f}, {hi:+.3f}]; OMAA pooled {d['pooled_omaa_point']:+.4f} "
                 f"({'ok' if d['holds'] else 'FAILS'})"
             )
         b = ", ".join(f"{s}: {d['ece']:.4f} vs {d['ece_ref']:.4f}" for s, d in e["b_detail"].items())
@@ -334,10 +338,14 @@ def _release_lines(doc: Mapping[str, Any]) -> list[str]:
             else f"{e['c_detail']['worst_minus_ref']:+.3f} C ({'ok' if e['c'] else 'FAILS'})"
         )
         morning = f"<br>{MORNING}" if e.get("uses_the_mornings_observations") else ""
+        d_text = e.get("d_detail", {}).get("latency", e.get("note", "not established"))
+        if e.get("d") is not None:
+            total = e["d_detail"]["total_98_rows_s"]
+            d_text = f"**{'holds' if e['d'] else 'FAILS'}**: {d_text}; one request (98 rows) {total:.2f} s"
         lines.append(
             f"| {name}{morning} | **{'holds' if e['a'] else 'FAILS'}**<br>"
             + "<br>".join(bits)
-            + f" | **{'holds' if e['b'] else 'FAILS'}**<br>{b} | {c} | {e['d_detail']['latency']} | "
+            + f" | **{'holds' if e['b'] else 'FAILS'}**<br>{b} | {c} | {d_text} | "
             + f"{'YES' if e['qualifies'] else 'no'} |"
         )
     lines.append("")

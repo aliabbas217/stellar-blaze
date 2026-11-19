@@ -1,0 +1,31 @@
+# Training config of the model v2 CANDIDATE C8 (C3's recent-error features plus the six same-day features), the base of the
+# C9b blend. A RESEARCH CANDIDATE: it is not the released model and nothing serves it (plan 2026-11-19-model-v2-plan.md,
+# Amendment 3; docs/decisions/0089-model-v2-candidate-same-day-refresh.md, draft).
+#
+# Identical to corrector-v1.toml except the name: the registered LightGBM configuration (7 leaves, 1,000 rows per leaf,
+# 150 trees) was fixed in advance and not tuned on any held-out summer. The extra feature columns are not config keys;
+# they are recorded in the model directory's params.json (`feature_columns`). A change is a new file and a new SHA-256.
+# Keep this file LF-terminated; the hash normalises CRLF anyway (R20).
+
+name = "corrector-v2-c8"
+feature_set = "cold"
+levels = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+leads = [1, 2, 3, 4, 5, 6, 7]
+hours_utc = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+calibration_window = "weeks_4_8_12_16"
+wbgt_method = "joint"
+n_joint_samples = 50
+sample_seed = 20261112
+
+[lgbm]
+num_leaves = 7
+min_child_samples = 1000
+n_estimators = 150
+learning_rate = 0.05
+feature_fraction = 0.8
+bagging_fraction = 0.8
+bagging_freq = 1
+lambda_l2 = 1.0
+seed = 20261112
+num_threads = 8
+deterministic = true
