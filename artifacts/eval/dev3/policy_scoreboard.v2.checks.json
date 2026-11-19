@@ -1,0 +1,149 @@
+{
+ "p0_p2_equal_to_committed_v1_board": true,
+ "provenance": {
+  "generated_at": "2026-11-19T11:34:58.600407+00:00",
+  "git_dirty": true,
+  "git_sha": "e1d90c124e76eb5ea5b10b5f9a2e25fe5eacfa4f",
+  "gold_sha256": "8124c86c6f3ff55c40184f85be06b54a9ed289cdba1a625347efe4809544a1db",
+  "label": "development, leave-one-summer-out; not pre-registered; N candidates tried (see plan and bake-off)",
+  "library_versions": {
+   "lightgbm": "4.7.0",
+   "numpy": "2.5.4",
+   "polars": "2.0.0",
+   "scikit-learn": "1.9.1",
+   "scipy": "1.18.1",
+   "scoringrules": "0.12.0"
+  },
+  "python": "3.13.15",
+  "script": "stage_d.py",
+  "seed": 20261119
+ },
+ "rows": [
+  {
+   "field": "missed_danger_hours",
+   "lead": 1,
+   "policy": "P0",
+   "v1_board": 252.5,
+   "v2_board": 252.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 1,
+   "policy": "P0",
+   "v1_board": 0.0,
+   "v2_board": 0.0
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 1,
+   "policy": "P1",
+   "v1_board": 19.0,
+   "v2_board": 19.0
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 1,
+   "policy": "P1",
+   "v1_board": 276.5,
+   "v2_board": 276.5
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 1,
+   "policy": "P2",
+   "v1_board": 80.5,
+   "v2_board": 80.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 1,
+   "policy": "P2",
+   "v1_board": 74.5,
+   "v2_board": 74.5
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 2,
+   "policy": "P0",
+   "v1_board": 252.5,
+   "v2_board": 252.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 2,
+   "policy": "P0",
+   "v1_board": 0.0,
+   "v2_board": 0.0
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 2,
+   "policy": "P1",
+   "v1_board": 15.5,
+   "v2_board": 15.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 2,
+   "policy": "P1",
+   "v1_board": 266.0,
+   "v2_board": 266.0
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 2,
+   "policy": "P2",
+   "v1_board": 80.5,
+   "v2_board": 80.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 2,
+   "policy": "P2",
+   "v1_board": 83.0,
+   "v2_board": 83.0
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 3,
+   "policy": "P0",
+   "v1_board": 252.5,
+   "v2_board": 252.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 3,
+   "policy": "P0",
+   "v1_board": 0.0,
+   "v2_board": 0.0
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 3,
+   "policy": "P1",
+   "v1_board": 15.5,
+   "v2_board": 15.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 3,
+   "policy": "P1",
+   "v1_board": 282.0,
+   "v2_board": 282.0
+  },
+  {
+   "field": "missed_danger_hours",
+   "lead": 3,
+   "policy": "P2",
+   "v1_board": 90.5,
+   "v2_board": 90.5
+  },
+  {
+   "field": "false_alarm_hours",
+   "lead": 3,
+   "policy": "P2",
+   "v1_board": 88.5,
+   "v2_board": 88.5
+  }
+ ]
+}

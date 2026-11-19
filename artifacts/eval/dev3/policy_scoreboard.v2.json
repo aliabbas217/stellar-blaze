@@ -1,0 +1,2999 @@
+{
+ "evaluation_set": "scored_2026",
+ "evaluation_label": "DEVELOPMENT, leave-one-summer-out fold 2026 (training summers 2024, 2025); not pre-registered; 23 candidates tried; v1's registered thetas, not re-tuned; uses the morning's observations (a same-day refresh at about 10:00 local)",
+ "station": "OMAA",
+ "season_start": "2026-05-15",
+ "season_end": "2026-09-30",
+ "working_hours_utc": "06:00-14:59 UTC (10:00-18:59 GST)",
+ "n_days": 139,
+ "ruleset_id": "ae-heat-2026.1",
+ "ruleset_sha256": "cff47102285ef8da9ee2db720c55498ce31d786a08cf88acfa40a22779b25c8e",
+ "theta_protect": 0.3,
+ "theta_balanced": 0.45,
+ "margin_w_m2": 7.0,
+ "withdrawal_limits": false,
+ "assumed_crew_size": 20,
+ "assumed_crew_label": "assumed crew of 20 doing heavy work (ASSUMED)",
+ "leads": [
+  {
+   "lead_days": 1,
+   "label": "about 24 hours ahead",
+   "headline": true,
+   "report_only": false,
+   "truth_danger_hours": {
+    "value": 252.5,
+    "ci": {
+     "lo": 191.5,
+     "hi": 315.5
+    },
+    "n": 279,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 252.5,
+      "ci": {
+       "lo": 191.5,
+       "hi": 315.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 5050.0,
+      "ci": {
+       "lo": 3830.0000000000005,
+       "hi": 6310.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 19.0,
+      "ci": {
+       "lo": 7.487500000000022,
+       "hi": 34.01249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 276.5,
+      "ci": {
+       "lo": 224.5,
+       "hi": 325.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.9247524752475248,
+      "ci": {
+       "lo": 0.8696458254789732,
+       "hi": 0.9707135876370522
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.542156862745098,
+      "ci": {
+       "lo": 0.47563230929608596,
+       "hi": 0.6130882435745285
+      },
+      "n": 550,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.44139886578449905,
+      "ci": {
+       "lo": 0.3718630502990489,
+       "hi": 0.5025501154066825
+      },
+      "n": 570,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.3453237410071943,
+      "ci": {
+       "lo": 1.0717625899280578,
+       "hi": 1.604496402877697
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 380.00000000000006,
+      "ci": {
+       "lo": 149.75000000000043,
+       "hi": 680.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 5530.0,
+      "ci": {
+       "lo": 4490.0,
+       "hi": 6500.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 80.5,
+      "ci": {
+       "lo": 53.5,
+       "hi": 110.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 74.5,
+      "ci": {
+       "lo": 49.98750000000002,
+       "hi": 102.99999999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.6811881188118812,
+      "ci": {
+       "lo": 0.6016584987101029,
+       "hi": 0.7632281151263131
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3022312373225152,
+      "ci": {
+       "lo": 0.2175776397515528,
+       "hi": 0.39767573995771666
+      },
+      "n": 277,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5259938837920489,
+      "ci": {
+       "lo": 0.45061311311311314,
+       "hi": 0.6000063451776649
+      },
+      "n": 361,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.8776978417266187,
+      "ci": {
+       "lo": 0.6690647482014388,
+       "hi": 1.1079136690647482
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1609.9999999999998,
+      "ci": {
+       "lo": 1070.0,
+       "hi": 2200.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1490.0,
+      "ci": {
+       "lo": 999.7500000000003,
+       "hi": 2060.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 27.5,
+      "ci": {
+       "lo": 15.5,
+       "hi": 41.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 198.0,
+      "ci": {
+       "lo": 156.50000000000003,
+       "hi": 235.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8910891089108911,
+      "ci": {
+       "lo": 0.8342405127042885,
+       "hi": 0.9375051229508197
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.46808510638297873,
+      "ci": {
+       "lo": 0.38816576748716797,
+       "hi": 0.5577758413308508
+      },
+      "n": 462,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.49944506104328523,
+      "ci": {
+       "lo": 0.4117483660130719,
+       "hi": 0.5741503786569462
+      },
+      "n": 490,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2805755395683454,
+      "ci": {
+       "lo": 1.0215827338129497,
+       "hi": 1.5323741007194245
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 550.0,
+      "ci": {
+       "lo": 310.0,
+       "hi": 829.9999999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 3960.0,
+      "ci": {
+       "lo": 3130.0000000000005,
+       "hi": 4710.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 62.5,
+      "ci": {
+       "lo": 40.0,
+       "hi": 89.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 91.5,
+      "ci": {
+       "lo": 65.5,
+       "hi": 116.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.7524752475247525,
+      "ci": {
+       "lo": 0.6629524907978511,
+       "hi": 0.8293317600298099
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.325044404973357,
+      "ci": {
+       "lo": 0.24680995300228806,
+       "hi": 0.41819758827342574
+      },
+      "n": 315,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5523255813953488,
+      "ci": {
+       "lo": 0.4598247175624786,
+       "hi": 0.6307243080898998
+      },
+      "n": 379,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0215827338129497,
+      "ci": {
+       "lo": 0.7697841726618705,
+       "hi": 1.2805755395683454
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1250.0,
+      "ci": {
+       "lo": 800.0,
+       "hi": 1790.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1830.0,
+      "ci": {
+       "lo": 1310.0,
+       "hi": 2320.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  },
+  {
+   "lead_days": 2,
+   "label": "issued by 18:00 GST the evening before",
+   "headline": false,
+   "report_only": false,
+   "truth_danger_hours": {
+    "value": 252.5,
+    "ci": {
+     "lo": 191.5,
+     "hi": 315.5
+    },
+    "n": 279,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 252.5,
+      "ci": {
+       "lo": 191.5,
+       "hi": 315.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 5050.0,
+      "ci": {
+       "lo": 3830.0000000000005,
+       "hi": 6310.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 15.5,
+      "ci": {
+       "lo": 5.5,
+       "hi": 27.512499999999932
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 266.0,
+      "ci": {
+       "lo": 219.5,
+       "hi": 312.01249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.9386138613861386,
+      "ci": {
+       "lo": 0.895704187783409,
+       "hi": 0.9758290510448784
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.5288270377733598,
+      "ci": {
+       "lo": 0.4677038907073589,
+       "hi": 0.5943430105285104
+      },
+      "n": 544,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.4570877531340405,
+      "ci": {
+       "lo": 0.39368781350108184,
+       "hi": 0.5129189696419733
+      },
+      "n": 561,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.3525179856115108,
+      "ci": {
+       "lo": 1.0935251798561152,
+       "hi": 1.5971223021582734
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 310.0,
+      "ci": {
+       "lo": 109.99999999999999,
+       "hi": 550.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 5320.0,
+      "ci": {
+       "lo": 4390.0,
+       "hi": 6240.249999999998
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 80.5,
+      "ci": {
+       "lo": 54.48750000000002,
+       "hi": 108.00000000000001
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 83.0,
+      "ci": {
+       "lo": 58.0,
+       "hi": 110.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.6811881188118812,
+      "ci": {
+       "lo": 0.5999897330595483,
+       "hi": 0.7616375525517535
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3254901960784314,
+      "ci": {
+       "lo": 0.23647680429235113,
+       "hi": 0.42181871078729
+      },
+      "n": 286,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5126676602086438,
+      "ci": {
+       "lo": 0.4323038924110317,
+       "hi": 0.590266926232721
+      },
+      "n": 369,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.9280575539568345,
+      "ci": {
+       "lo": 0.7266187050359713,
+       "hi": 1.143884892086331
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1609.9999999999998,
+      "ci": {
+       "lo": 1089.7500000000005,
+       "hi": 2160.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1659.9999999999998,
+      "ci": {
+       "lo": 1160.0,
+       "hi": 2200.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 29.0,
+      "ci": {
+       "lo": 16.5,
+       "hi": 45.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 176.5,
+      "ci": {
+       "lo": 141.50000000000003,
+       "hi": 208.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8851485148514852,
+      "ci": {
+       "lo": 0.8255234370726905,
+       "hi": 0.9332061953858573
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.44125,
+      "ci": {
+       "lo": 0.36855036855036855,
+       "hi": 0.5225477160992591
+      },
+      "n": 440,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5209790209790209,
+      "ci": {
+       "lo": 0.4440224548612437,
+       "hi": 0.5922909245726456
+      },
+      "n": 470,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2661870503597121,
+      "ci": {
+       "lo": 1.0071942446043165,
+       "hi": 1.5179856115107915
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 580.0,
+      "ci": {
+       "lo": 330.0,
+       "hi": 900.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 3530.0000000000005,
+      "ci": {
+       "lo": 2830.0000000000005,
+       "hi": 4160.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 56.0,
+      "ci": {
+       "lo": 37.5,
+       "hi": 76.01249999999995
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 91.5,
+      "ci": {
+       "lo": 66.0,
+       "hi": 117.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.7782178217821782,
+      "ci": {
+       "lo": 0.7104570873663014,
+       "hi": 0.8404962267224062
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3177083333333333,
+      "ci": {
+       "lo": 0.24292201650885875,
+       "hi": 0.4011227387362563
+      },
+      "n": 321,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5712209302325582,
+      "ci": {
+       "lo": 0.49099231181834435,
+       "hi": 0.6405556815370661
+      },
+      "n": 379,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0431654676258992,
+      "ci": {
+       "lo": 0.7913669064748201,
+       "hi": 1.3093525179856116
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1120.0,
+      "ci": {
+       "lo": 750.0,
+       "hi": 1520.2499999999989
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1830.0,
+      "ci": {
+       "lo": 1320.0,
+       "hi": 2340.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  },
+  {
+   "lead_days": 3,
+   "label": "about 3 days ahead",
+   "headline": false,
+   "report_only": false,
+   "truth_danger_hours": {
+    "value": 252.5,
+    "ci": {
+     "lo": 191.5,
+     "hi": 315.5
+    },
+    "n": 279,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 252.5,
+      "ci": {
+       "lo": 191.5,
+       "hi": 315.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 5050.0,
+      "ci": {
+       "lo": 3830.0000000000005,
+       "hi": 6310.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 15.5,
+      "ci": {
+       "lo": 7.0,
+       "hi": 27.000000000000004
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 282.0,
+      "ci": {
+       "lo": 220.4875,
+       "hi": 341.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.9386138613861386,
+      "ci": {
+       "lo": 0.894932340263,
+       "hi": 0.9725796603633455
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.5433526011560693,
+      "ci": {
+       "lo": 0.4729455418799053,
+       "hi": 0.6114496209795245
+      },
+      "n": 560,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.44340505144995324,
+      "ci": {
+       "lo": 0.3783005475148456,
+       "hi": 0.5068433615999838
+      },
+      "n": 576,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.330935251798561,
+      "ci": {
+       "lo": 1.0431654676258992,
+       "hi": 1.5973021582733804
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 310.0,
+      "ci": {
+       "lo": 140.0,
+       "hi": 540.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 5639.999999999999,
+      "ci": {
+       "lo": 4409.75,
+       "hi": 6829.999999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 90.5,
+      "ci": {
+       "lo": 63.48750000000002,
+       "hi": 120.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 88.5,
+      "ci": {
+       "lo": 61.0,
+       "hi": 119.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.6415841584158416,
+      "ci": {
+       "lo": 0.5706106982345857,
+       "hi": 0.7147687397980627
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3532934131736527,
+      "ci": {
+       "lo": 0.26335049154243934,
+       "hi": 0.44445035460992904
+      },
+      "n": 282,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.4750733137829912,
+      "ci": {
+       "lo": 0.4090842245989305,
+       "hi": 0.5429462695996783
+      },
+      "n": 376,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.8776978417266187,
+      "ci": {
+       "lo": 0.6690647482014388,
+       "hi": 1.079136690647482
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1809.9999999999998,
+      "ci": {
+       "lo": 1269.7500000000005,
+       "hi": 2400.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1770.0,
+      "ci": {
+       "lo": 1220.0,
+       "hi": 2390.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 40.5,
+      "ci": {
+       "lo": 26.987500000000022,
+       "hi": 56.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 177.5,
+      "ci": {
+       "lo": 141.0,
+       "hi": 212.01249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8396039603960396,
+      "ci": {
+       "lo": 0.7852969410416218,
+       "hi": 0.8868743890518084
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.4557124518613607,
+      "ci": {
+       "lo": 0.3779462474645031,
+       "hi": 0.5386862864361577
+      },
+      "n": 429,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.4930232558139535,
+      "ci": {
+       "lo": 0.417735174374069,
+       "hi": 0.5596184307346732
+      },
+      "n": 470,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2805755395683454,
+      "ci": {
+       "lo": 1.014388489208633,
+       "hi": 1.5323741007194245
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 810.0,
+      "ci": {
+       "lo": 539.7500000000005,
+       "hi": 1120.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 3550.0,
+      "ci": {
+       "lo": 2819.9999999999995,
+       "hi": 4240.249999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 73.0,
+      "ci": {
+       "lo": 50.0,
+       "hi": 99.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 97.0,
+      "ci": {
+       "lo": 71.98750000000003,
+       "hi": 122.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.7108910891089109,
+      "ci": {
+       "lo": 0.6302954545454545,
+       "hi": 0.7850266498981915
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3508137432188065,
+      "ci": {
+       "lo": 0.2776479613652942,
+       "hi": 0.43133754757596554
+      },
+      "n": 313,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5135908440629471,
+      "ci": {
+       "lo": 0.4428954983652342,
+       "hi": 0.5728194188482996
+      },
+      "n": 388,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0359712230215827,
+      "ci": {
+       "lo": 0.7769784172661871,
+       "hi": 1.2877697841726619
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1459.9999999999998,
+      "ci": {
+       "lo": 1000.0,
+       "hi": 1990.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1940.0,
+      "ci": {
+       "lo": 1439.7500000000005,
+       "hi": 2440.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  },
+  {
+   "lead_days": 5,
+   "label": "about 5 days ahead (report only); not available in this evaluation set",
+   "headline": false,
+   "report_only": true,
+   "truth_danger_hours": {
+    "value": 0.0,
+    "ci": null,
+    "n": 0,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": []
+  },
+  {
+   "lead_days": 7,
+   "label": "about 7 days ahead (report only); not available in this evaluation set",
+   "headline": false,
+   "report_only": true,
+   "truth_danger_hours": {
+    "value": 0.0,
+    "ci": null,
+    "n": 0,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": []
+  }
+ ],
+ "sensitivity": [
+  {
+   "margin_w_m2": 7.0,
+   "withdrawal_limits": false,
+   "headline": true,
+   "lead_days": 1,
+   "truth_danger_hours": {
+    "value": 252.5,
+    "ci": {
+     "lo": 191.5,
+     "hi": 315.5
+    },
+    "n": 279,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 252.5,
+      "ci": {
+       "lo": 191.5,
+       "hi": 315.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 5050.0,
+      "ci": {
+       "lo": 3830.0000000000005,
+       "hi": 6310.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 19.0,
+      "ci": {
+       "lo": 7.487500000000022,
+       "hi": 34.01249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 276.5,
+      "ci": {
+       "lo": 224.5,
+       "hi": 325.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.9247524752475248,
+      "ci": {
+       "lo": 0.8696458254789732,
+       "hi": 0.9707135876370522
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.542156862745098,
+      "ci": {
+       "lo": 0.47563230929608596,
+       "hi": 0.6130882435745285
+      },
+      "n": 550,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.44139886578449905,
+      "ci": {
+       "lo": 0.3718630502990489,
+       "hi": 0.5025501154066825
+      },
+      "n": 570,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.3453237410071943,
+      "ci": {
+       "lo": 1.0717625899280578,
+       "hi": 1.604496402877697
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 380.00000000000006,
+      "ci": {
+       "lo": 149.75000000000043,
+       "hi": 680.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 5530.0,
+      "ci": {
+       "lo": 4490.0,
+       "hi": 6500.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 80.5,
+      "ci": {
+       "lo": 53.5,
+       "hi": 110.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 74.5,
+      "ci": {
+       "lo": 49.98750000000002,
+       "hi": 102.99999999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.6811881188118812,
+      "ci": {
+       "lo": 0.6016584987101029,
+       "hi": 0.7632281151263131
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3022312373225152,
+      "ci": {
+       "lo": 0.2175776397515528,
+       "hi": 0.39767573995771666
+      },
+      "n": 277,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5259938837920489,
+      "ci": {
+       "lo": 0.45061311311311314,
+       "hi": 0.6000063451776649
+      },
+      "n": 361,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.8776978417266187,
+      "ci": {
+       "lo": 0.6690647482014388,
+       "hi": 1.1079136690647482
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1609.9999999999998,
+      "ci": {
+       "lo": 1070.0,
+       "hi": 2200.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1490.0,
+      "ci": {
+       "lo": 999.7500000000003,
+       "hi": 2060.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 27.5,
+      "ci": {
+       "lo": 15.5,
+       "hi": 41.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 198.0,
+      "ci": {
+       "lo": 156.50000000000003,
+       "hi": 235.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8910891089108911,
+      "ci": {
+       "lo": 0.8342405127042885,
+       "hi": 0.9375051229508197
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.46808510638297873,
+      "ci": {
+       "lo": 0.38816576748716797,
+       "hi": 0.5577758413308508
+      },
+      "n": 462,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.49944506104328523,
+      "ci": {
+       "lo": 0.4117483660130719,
+       "hi": 0.5741503786569462
+      },
+      "n": 490,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2805755395683454,
+      "ci": {
+       "lo": 1.0215827338129497,
+       "hi": 1.5323741007194245
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 550.0,
+      "ci": {
+       "lo": 310.0,
+       "hi": 829.9999999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 3960.0,
+      "ci": {
+       "lo": 3130.0000000000005,
+       "hi": 4710.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 62.5,
+      "ci": {
+       "lo": 40.0,
+       "hi": 89.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 91.5,
+      "ci": {
+       "lo": 65.5,
+       "hi": 116.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.7524752475247525,
+      "ci": {
+       "lo": 0.6629524907978511,
+       "hi": 0.8293317600298099
+      },
+      "n": 279,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.325044404973357,
+      "ci": {
+       "lo": 0.24680995300228806,
+       "hi": 0.41819758827342574
+      },
+      "n": 315,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5523255813953488,
+      "ci": {
+       "lo": 0.4598247175624786,
+       "hi": 0.6307243080898998
+      },
+      "n": 379,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0215827338129497,
+      "ci": {
+       "lo": 0.7697841726618705,
+       "hi": 1.2805755395683454
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1250.0,
+      "ci": {
+       "lo": 800.0,
+       "hi": 1790.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1830.0,
+      "ci": {
+       "lo": 1310.0,
+       "hi": 2320.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  },
+  {
+   "margin_w_m2": 7.0,
+   "withdrawal_limits": true,
+   "headline": false,
+   "lead_days": 1,
+   "truth_danger_hours": {
+    "value": 274.5,
+    "ci": {
+     "lo": 207.97500000000005,
+     "hi": 343.52499999999986
+    },
+    "n": 302,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 274.5,
+      "ci": {
+       "lo": 207.97500000000005,
+       "hi": 343.52499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 302,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 302,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 5490.0,
+      "ci": {
+       "lo": 4159.500000000001,
+       "hi": 6870.499999999998
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 20.0,
+      "ci": {
+       "lo": 8.0,
+       "hi": 35.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 255.49999999999997,
+      "ci": {
+       "lo": 209.0,
+       "hi": 297.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.9271402550091075,
+      "ci": {
+       "lo": 0.8731665783196396,
+       "hi": 0.9707652752571082
+      },
+      "n": 302,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.5009803921568627,
+      "ci": {
+       "lo": 0.432714614595863,
+       "hi": 0.5816339159426146
+      },
+      "n": 550,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.480188679245283,
+      "ci": {
+       "lo": 0.4041052114060964,
+       "hi": 0.544419313540206
+      },
+      "n": 571,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.3453237410071943,
+      "ci": {
+       "lo": 1.0717625899280578,
+       "hi": 1.604496402877697
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 400.0,
+      "ci": {
+       "lo": 160.0,
+       "hi": 700.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 5110.0,
+      "ci": {
+       "lo": 4180.0,
+       "hi": 5950.249999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 99.5,
+      "ci": {
+       "lo": 64.5,
+       "hi": 136.01249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 71.5,
+      "ci": {
+       "lo": 46.49999999999999,
+       "hi": 100.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.6375227686703097,
+      "ci": {
+       "lo": 0.5541710671595219,
+       "hi": 0.7301319422813028
+      },
+      "n": 302,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.29006085192697767,
+      "ci": {
+       "lo": 0.20449639317737478,
+       "hi": 0.3860684937135343
+      },
+      "n": 277,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5057803468208093,
+      "ci": {
+       "lo": 0.43264023472730145,
+       "hi": 0.5835928083161428
+      },
+      "n": 380,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.8776978417266187,
+      "ci": {
+       "lo": 0.6690647482014388,
+       "hi": 1.1079136690647482
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1990.0,
+      "ci": {
+       "lo": 1290.0,
+       "hi": 2720.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1430.0,
+      "ci": {
+       "lo": 929.9999999999999,
+       "hi": 2010.2499999999984
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 33.5,
+      "ci": {
+       "lo": 19.0,
+       "hi": 50.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 182.0,
+      "ci": {
+       "lo": 142.48750000000004,
+       "hi": 219.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8779599271402551,
+      "ci": {
+       "lo": 0.8245020339981581,
+       "hi": 0.9263245614035087
+      },
+      "n": 302,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.4302600472813239,
+      "ci": {
+       "lo": 0.34860162320528454,
+       "hi": 0.5267533261564024
+      },
+      "n": 462,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5279299014238773,
+      "ci": {
+       "lo": 0.4391121411214112,
+       "hi": 0.6012462685111115
+      },
+      "n": 496,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2805755395683454,
+      "ci": {
+       "lo": 1.0215827338129497,
+       "hi": 1.5323741007194245
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 670.0,
+      "ci": {
+       "lo": 380.00000000000006,
+       "hi": 1000.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 3640.0,
+      "ci": {
+       "lo": 2849.750000000001,
+       "hi": 4380.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 73.5,
+      "ci": {
+       "lo": 47.0,
+       "hi": 102.99999999999999
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 80.5,
+      "ci": {
+       "lo": 56.0,
+       "hi": 104.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.73224043715847,
+      "ci": {
+       "lo": 0.6494717641336242,
+       "hi": 0.8074517450757761
+      },
+      "n": 302,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.28596802841918295,
+      "ci": {
+       "lo": 0.20761105318039627,
+       "hi": 0.3802733524854182
+      },
+      "n": 315,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5661971830985916,
+      "ci": {
+       "lo": 0.47702359085179186,
+       "hi": 0.6420199326221223
+      },
+      "n": 390,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0215827338129497,
+      "ci": {
+       "lo": 0.7697841726618705,
+       "hi": 1.2805755395683454
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1470.0000000000002,
+      "ci": {
+       "lo": 940.0,
+       "hi": 2060.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1609.9999999999998,
+      "ci": {
+       "lo": 1120.0,
+       "hi": 2090.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  },
+  {
+   "margin_w_m2": 0.0,
+   "withdrawal_limits": false,
+   "headline": false,
+   "lead_days": 1,
+   "truth_danger_hours": {
+    "value": 213.0,
+    "ci": {
+     "lo": 159.5,
+     "hi": 268.5
+    },
+    "n": 237,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 213.0,
+      "ci": {
+       "lo": 159.5,
+       "hi": 268.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 4260.0,
+      "ci": {
+       "lo": 3190.0,
+       "hi": 5370.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 17.0,
+      "ci": {
+       "lo": 7.0,
+       "hi": 30.012499999999932
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 314.0,
+      "ci": {
+       "lo": 256.0,
+       "hi": 368.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.92018779342723,
+      "ci": {
+       "lo": 0.8635172533079651,
+       "hi": 0.9666686460807601
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.615686274509804,
+      "ci": {
+       "lo": 0.5508579426088617,
+       "hi": 0.6814101271197686
+      },
+      "n": 550,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.3719165085388994,
+      "ci": {
+       "lo": 0.3076074145505197,
+       "hi": 0.4330114258664538
+      },
+      "n": 568,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.3453237410071943,
+      "ci": {
+       "lo": 1.0717625899280578,
+       "hi": 1.604496402877697
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 340.0,
+      "ci": {
+       "lo": 140.0,
+       "hi": 600.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 6280.000000000001,
+      "ci": {
+       "lo": 5120.0,
+       "hi": 7370.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 60.5,
+      "ci": {
+       "lo": 37.987500000000026,
+       "hi": 84.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 94.0,
+      "ci": {
+       "lo": 63.5,
+       "hi": 128.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.715962441314554,
+      "ci": {
+       "lo": 0.6298513986013987,
+       "hi": 0.8014963235294117
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3813387423935091,
+      "ci": {
+       "lo": 0.2850706662219628,
+       "hi": 0.48672712564812287
+      },
+      "n": 277,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.496742671009772,
+      "ci": {
+       "lo": 0.41157350948509486,
+       "hi": 0.5798953948207678
+      },
+      "n": 340,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.8776978417266187,
+      "ci": {
+       "lo": 0.6690647482014388,
+       "hi": 1.1079136690647482
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1210.0,
+      "ci": {
+       "lo": 759.7500000000005,
+       "hi": 1690.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1880.0,
+      "ci": {
+       "lo": 1270.0,
+       "hi": 2570.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 21.5,
+      "ci": {
+       "lo": 11.0,
+       "hi": 33.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 231.5,
+      "ci": {
+       "lo": 186.5,
+       "hi": 273.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8990610328638498,
+      "ci": {
+       "lo": 0.838148236337362,
+       "hi": 0.9478310584832323
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.5472813238770685,
+      "ci": {
+       "lo": 0.46616233205965735,
+       "hi": 0.6322853253739176
+      },
+      "n": 462,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.43082114735658045,
+      "ci": {
+       "lo": 0.3489483173076923,
+       "hi": 0.5076427282052647
+      },
+      "n": 484,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2805755395683454,
+      "ci": {
+       "lo": 1.0215827338129497,
+       "hi": 1.5323741007194245
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 430.0,
+      "ci": {
+       "lo": 219.99999999999997,
+       "hi": 660.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 4630.0,
+      "ci": {
+       "lo": 3730.0000000000005,
+       "hi": 5470.249999999998
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 46.49999999999999,
+      "ci": {
+       "lo": 27.5,
+       "hi": 68.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 115.0,
+      "ci": {
+       "lo": 85.5,
+       "hi": 142.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.7816901408450704,
+      "ci": {
+       "lo": 0.68178843407901,
+       "hi": 0.8626292335115865
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.40852575488454707,
+      "ci": {
+       "lo": 0.32240223650091526,
+       "hi": 0.5037332309681589
+      },
+      "n": 315,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5076219512195121,
+      "ci": {
+       "lo": 0.41373303381931426,
+       "hi": 0.5935921985566416
+      },
+      "n": 363,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0215827338129497,
+      "ci": {
+       "lo": 0.7697841726618705,
+       "hi": 1.2805755395683454
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 929.9999999999999,
+      "ci": {
+       "lo": 550.0,
+       "hi": 1370.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 2300.0,
+      "ci": {
+       "lo": 1709.9999999999998,
+       "hi": 2850.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  },
+  {
+   "margin_w_m2": 0.0,
+   "withdrawal_limits": true,
+   "headline": false,
+   "lead_days": 1,
+   "truth_danger_hours": {
+    "value": 213.0,
+    "ci": {
+     "lo": 159.5,
+     "hi": 268.5
+    },
+    "n": 237,
+    "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+   },
+   "rows": [
+    {
+     "policy": "P0",
+     "label": "Ban only",
+     "rule": "Warns only the midday-ban hours (12:30-15:00 GST, 15 Jun-15 Sep), which are not worked hours: it warns nothing on a worked hour.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 213.0,
+      "ci": {
+       "lo": 159.5,
+       "hi": 268.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.0,
+      "ci": null,
+      "n": 0,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 4260.0,
+      "ci": {
+       "lo": 3190.0,
+       "hi": 5370.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 0.0,
+      "ci": {
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P1",
+     "label": "Naive WBGT >= 32 (raw IFS)",
+     "rule": "Warns an hour when the raw IFS WBGT forecast is 32 C or higher.",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 17.0,
+      "ci": {
+       "lo": 7.0,
+       "hi": 30.012499999999932
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 314.0,
+      "ci": {
+       "lo": 256.0,
+       "hi": 368.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.92018779342723,
+      "ci": {
+       "lo": 0.8635172533079651,
+       "hi": 0.9666686460807601
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.615686274509804,
+      "ci": {
+       "lo": 0.5508579426088617,
+       "hi": 0.6814101271197686
+      },
+      "n": 550,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.3719165085388994,
+      "ci": {
+       "lo": 0.3076074145505197,
+       "hi": 0.4330114258664538
+      },
+      "n": 568,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.3453237410071943,
+      "ci": {
+       "lo": 1.0717625899280578,
+       "hi": 1.604496402877697
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 340.0,
+      "ci": {
+       "lo": 140.0,
+       "hi": 600.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 6280.000000000001,
+      "ci": {
+       "lo": 5120.0,
+       "hi": 7370.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P2",
+     "label": "ADOSH zones on raw IFS",
+     "rule": "Warns an hour when the raw IFS effective TWL is in the High or Red zone (below 115 W/m2).",
+     "theta": null,
+     "missed_danger_hours": {
+      "value": 60.5,
+      "ci": {
+       "lo": 37.987500000000026,
+       "hi": 84.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 94.0,
+      "ci": {
+       "lo": 63.5,
+       "hi": 128.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.715962441314554,
+      "ci": {
+       "lo": 0.6298513986013987,
+       "hi": 0.8014963235294117
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.3813387423935091,
+      "ci": {
+       "lo": 0.2850706662219628,
+       "hi": 0.48672712564812287
+      },
+      "n": 277,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.496742671009772,
+      "ci": {
+       "lo": 0.41157350948509486,
+       "hi": 0.5798953948207678
+      },
+      "n": 340,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 0.8776978417266187,
+      "ci": {
+       "lo": 0.6690647482014388,
+       "hi": 1.1079136690647482
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 1210.0,
+      "ci": {
+       "lo": 759.7500000000005,
+       "hi": 1690.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 1880.0,
+      "ci": {
+       "lo": 1270.0,
+       "hi": 2570.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_protect",
+     "label": "Stellar Blaze, protective threshold (theta 0.3)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.3.",
+     "theta": 0.3,
+     "missed_danger_hours": {
+      "value": 21.5,
+      "ci": {
+       "lo": 11.0,
+       "hi": 33.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 231.5,
+      "ci": {
+       "lo": 186.5,
+       "hi": 273.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.8990610328638498,
+      "ci": {
+       "lo": 0.838148236337362,
+       "hi": 0.9478310584832323
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.5472813238770685,
+      "ci": {
+       "lo": 0.46616233205965735,
+       "hi": 0.6322853253739176
+      },
+      "n": 462,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.43082114735658045,
+      "ci": {
+       "lo": 0.3489483173076923,
+       "hi": 0.5076427282052647
+      },
+      "n": 484,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.2805755395683454,
+      "ci": {
+       "lo": 1.0215827338129497,
+       "hi": 1.5323741007194245
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 430.0,
+      "ci": {
+       "lo": 219.99999999999997,
+       "hi": 660.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 4630.0,
+      "ci": {
+       "lo": 3730.0000000000005,
+       "hi": 5470.249999999998
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "policy": "P3_balanced",
+     "label": "Stellar Blaze, balanced threshold (theta 0.45)",
+     "rule": "Warns an hour when P(High or Red) of the corrected joint samples is at least 0.45.",
+     "theta": 0.45,
+     "missed_danger_hours": {
+      "value": 46.49999999999999,
+      "ci": {
+       "lo": 27.5,
+       "hi": 68.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_hours": {
+      "value": 115.0,
+      "ci": {
+       "lo": 85.5,
+       "hi": 142.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "pod": {
+      "value": 0.7816901408450704,
+      "ci": {
+       "lo": 0.68178843407901,
+       "hi": 0.8626292335115865
+      },
+      "n": 237,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "far": {
+      "value": 0.40852575488454707,
+      "ci": {
+       "lo": 0.32240223650091526,
+       "hi": 0.5037332309681589
+      },
+      "n": 315,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "csi": {
+      "value": 0.5076219512195121,
+      "ci": {
+       "lo": 0.41373303381931426,
+       "hi": 0.5935921985566416
+      },
+      "n": 363,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "alerts_per_shift": {
+      "value": 1.0215827338129497,
+      "ci": {
+       "lo": 0.7697841726618705,
+       "hi": 1.2805755395683454
+      },
+      "n": 139,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "missed_danger_crew_hours": {
+      "value": 929.9999999999999,
+      "ci": {
+       "lo": 550.0,
+       "hi": 1370.2499999999986
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     },
+     "false_alarm_crew_hours": {
+      "value": 2300.0,
+      "ci": {
+       "lo": 1709.9999999999998,
+       "hi": 2850.0
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ]
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "H4",
+   "primary": true,
+   "statement": "At the demo station, working daytime, lead 1: P3 has fewer missed danger hours than P0 (ban only) and fewer false-alarm hours than P1 (WBGT >= 32 on raw IFS).",
+   "outcome": "supported",
+   "comparisons": [
+    {
+     "metric": "missed_danger_hours",
+     "subject": "P3_protect",
+     "baseline": "P0",
+     "difference": {
+      "value": -225.00000000000003,
+      "ci": {
+       "lo": -284.99999999999994,
+       "hi": -165.5
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "metric": "false_alarm_hours",
+     "subject": "P3_protect",
+     "baseline": "P1",
+     "difference": {
+      "value": -78.5,
+      "ci": {
+       "lo": -108.5,
+       "hi": -46.987500000000054
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ],
+   "text": "H4 supported at lead 1: P3 has fewer missed danger hours than P0 (ban only) (-225.0 h, 95% interval [-285.0, -165.5]) and fewer false-alarm hours than P1 (WBGT >= 32 on raw IFS) (-78.5 h, 95% interval [-108.5, -47.0])."
+  },
+  {
+   "id": "H5",
+   "primary": false,
+   "statement": "Same site and season: P3 has fewer missed danger hours than P2 (ADOSH zones on raw IFS) without more false-alarm hours than P2 + 25%.",
+   "outcome": "negative",
+   "comparisons": [
+    {
+     "metric": "missed_danger_hours",
+     "subject": "P3_protect",
+     "baseline": "P2",
+     "difference": {
+      "value": -52.99999999999999,
+      "ci": {
+       "lo": -75.0,
+       "hi": -32.48750000000007
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "metric": "false_alarm_hours",
+     "subject": "P3_protect",
+     "baseline": "P2",
+     "difference": {
+      "value": 123.5,
+      "ci": {
+       "lo": 90.00000000000001,
+       "hi": 159.51249999999993
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ],
+   "text": "H5 not supported at lead 1 (secondary): P3 minus P2 missed danger hours -53.0 h, 95% interval [-75.0, -32.5]; false-alarm hours P3 198.0 h against P2 74.5 h (above P2 + 25%)."
+  },
+  {
+   "id": "H4-lead2",
+   "primary": false,
+   "statement": "At the demo station, working daytime, lead 2 (strict: issued by 18:00 GST the evening before): P3 has fewer missed danger hours than P0 (ban only) and fewer false-alarm hours than P1 (WBGT >= 32 on raw IFS). The stamp may be carried only when this holds and H4 holds at lead 1.",
+   "outcome": "supported",
+   "comparisons": [
+    {
+     "metric": "missed_danger_hours",
+     "subject": "P3_protect",
+     "baseline": "P0",
+     "difference": {
+      "value": -223.5,
+      "ci": {
+       "lo": -284.49999999999994,
+       "hi": -165.47500000000014
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    },
+    {
+     "metric": "false_alarm_hours",
+     "subject": "P3_protect",
+     "baseline": "P1",
+     "difference": {
+      "value": -89.5,
+      "ci": {
+       "lo": -116.49999999999999,
+       "hi": -61.987500000000054
+      },
+      "n": 1064,
+      "anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson"
+     }
+    }
+   ],
+   "text": "H4 holds at lead 2 (issued by 18:00 GST the evening before): P3 has fewer missed danger hours than P0 (-223.5 h, 95% interval [-284.5, -165.5]) and fewer false-alarm hours than P1 (-89.5 h, 95% interval [-116.5, -62.0]). The stamp \"issued by 18:00 GST the evening before\" may be carried: H4 holds at lead 1 and at lead 2."
+  }
+ ],
+ "provenance": {
+  "protocol_path": "docs/research/2026-11-19-model-v2-plan.md",
+  "protocol_anchor": "#72-warnings-row-b3-computes-definitions-fixed-here-artifactseval2026policy_scoreboardjson",
+  "script": "training.experiments.stage_d",
+  "function": "warnings_scoreboard",
+  "git_sha": "e1d90c1",
+  "data_sha256": "8124c86c6f3ff55c40184f85be06b54a9ed289cdba1a625347efe4809544a1db",
+  "model_id": "blend:C9b",
+  "label": "REAL",
+  "generated_at": "2026-11-19T11:34:55.061258Z"
+ }
+}
