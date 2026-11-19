@@ -11,6 +11,9 @@ one resample:
 * ``d_pod_bal``, ``d_pod_prot``: those minus C0's own POD at the same budget (for ``C0`` they are 0 by construction);
 * ``fa_pod90``: false-alarm hours the method needs to reach POD 0.90; ``fa_pod_bal``: false-alarm hours it needs to
   reach C0's balanced POD;
+* ``fa_pod80`` (round 2): false-alarm hours the method needs to reach POD 0.80; ``fa_rel80`` and ``fa_rel90``: the
+  relative reduction of the false-alarm hours needed for POD 0.80 and 0.90 against C0's (``1 - method / C0``; positive
+  is fewer false alarms than the raw rule at the same detection rate);
 * ``auc``, ``ap``: area under POD against false-alarm rate and average precision, from the frontier points.
 
 Every interval is the percentile interval of ``n_boot`` moving-block replicates over UTC days (``BlockResampler``);
@@ -89,6 +92,13 @@ def _segments(curves: Mapping[str, int]) -> dict[str, tuple[int, int, int]]:
     return out
 
 
+def _relative_reduction(method_fa: float, reference_fa: float) -> float:
+    """``1 - method / reference`` false-alarm hours (NaN when either frontier never reaches the POD)."""
+    if not (np.isfinite(method_fa) and np.isfinite(reference_fa)) or reference_fa <= 0.0:
+        return float("nan")
+    return 1.0 - method_fa / reference_fa
+
+
 def _summarize(
     sums: F64,
     seg: Mapping[str, tuple[int, int, int]],
@@ -104,6 +114,8 @@ def _summarize(
     bal_pod = pod_at_fa(ref_fa, ref_pod, bal_fa)  # C0's FRONTIER at that many false-alarm hours (>= the rule's own POD)
     prot_fa = fa_at_pod(ref_fa, ref_pod, PROTECTIVE_POD)
     prot_pod = pod_at_fa(ref_fa, ref_pod, prot_fa) if np.isfinite(prot_fa) else float("nan")  # >= 0.90 on a step
+    ref_fa80 = fa_at_pod(ref_fa, ref_pod, 0.80)
+    ref_fa90 = fa_at_pod(ref_fa, ref_pod, PROTECTIVE_POD)
     out: dict[str, float] = {
         "pos": pos,
         "neg": neg,
@@ -121,6 +133,9 @@ def _summarize(
         out[f"{name}:d_pod_bal"] = out[f"{name}:pod_bal"] - bal_pod
         out[f"{name}:d_pod_prot"] = out[f"{name}:pod_prot"] - prot_pod
         out[f"{name}:fa_pod90"] = fa_at_pod(fa, pod, PROTECTIVE_POD)
+        out[f"{name}:fa_pod80"] = fa_at_pod(fa, pod, 0.80)
+        out[f"{name}:fa_rel80"] = _relative_reduction(out[f"{name}:fa_pod80"], ref_fa80)
+        out[f"{name}:fa_rel90"] = _relative_reduction(out[f"{name}:fa_pod90"], ref_fa90)
         out[f"{name}:fa_pod_bal"] = fa_at_pod(fa, pod, bal_pod)
         out[f"{name}:auc"] = auc_trapezoid(fa, pod, neg)
         out[f"{name}:ap"] = average_precision(hits, fa, pos)
@@ -221,7 +236,19 @@ def analyse(
         for m in methods:
             if m == ref:
                 continue
-            for stat in ("d_pod_bal", "d_pod_prot", "pod_bal", "pod_prot", "fa_pod90", "fa_pod_bal", "auc", "ap"):
+            for stat in (
+                "d_pod_bal",
+                "d_pod_prot",
+                "pod_bal",
+                "pod_prot",
+                "fa_pod90",
+                "fa_pod80",
+                "fa_pod_bal",
+                "fa_rel80",
+                "fa_rel90",
+                "auc",
+                "ap",
+            ):
                 est = point[f"{m}:{stat}"] - point[f"{ref}:{stat}"]
                 lo, hi = percentile_interval(table[f"{m}:{stat}"] - table[f"{ref}:{stat}"])
                 per_ref.setdefault(m, {})[f"{stat}"] = est

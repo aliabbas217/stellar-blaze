@@ -1,0 +1,116 @@
+"""Round-2 runners (plan amendment 3): C8 (same-day refresh), the 500-sample variants and the nested fits C9 needs.
+
+``python -m training.experiments.stage3 c8`` runs C8 on the three folds (50 joint samples, as C1 and C3);
+``c8-500`` and ``c3-500`` re-run the same fit with 500 samples (a serving setting); ``nested c3`` / ``nested c8``
+fit each model on one training summer and score the other (the out-of-fold scores of the C9 blends). All write per-row
+caches under ``RESEARCH_DIR/cache`` and record the candidate in ``candidates_tried.json``; the guards of the same-day
+features run before any fold is fitted.
+"""
+
+import argparse
+from typing import Final
+
+import polars as pl
+
+from training.experiments.common import ALL_SUMMERS, log
+from training.experiments.foldrun import FOLDS, Context, FoldSpec, load_context, record_candidate, run_fold
+from training.experiments.same_day import SAME_DAY_COLUMNS, SAME_DAY_KEYS, same_day_features, same_day_violations
+from training.experiments.stage1 import recent_features
+
+__all__ = ["C3_NAME", "C8_NAME", "c8_extra", "main", "nested_specs"]
+
+C3_NAME: Final = "C3_k3-7-14"
+C8_NAME: Final = "C8"
+_WINDOWS: Final = (3, 7, 14)
+
+
+def c8_extra(ctx: Context) -> tuple[pl.DataFrame, tuple[str, ...]]:
+    """C3's recent-error features joined with the same-day features, after both causality guards have passed."""
+    c3, c3_columns = recent_features(ctx, _WINDOWS)
+    same_day = same_day_features(ctx.pairs)
+    bad = same_day_violations(same_day)
+    if bad.height:
+        raise RuntimeError(
+            f"{bad.height} same-day feature rows use an observation at or after 06:00 UTC of the issue date"
+        )
+    log(f"same-day features: {same_day.height} rows, guard passed (0 violations)")
+    merged = c3.join(same_day.drop("ssrc"), on=list(SAME_DAY_KEYS), how="left", validate="1:1")
+    return merged, (*c3_columns, *SAME_DAY_COLUMNS)
+
+
+def nested_specs() -> tuple[FoldSpec, ...]:
+    """One training summer, one scored summer: the six out-of-fold fits the isotonic maps of C2 and C9 are fitted on."""
+    return tuple(FoldSpec(held, (trainer,)) for held in ALL_SUMMERS for trainer in ALL_SUMMERS if trainer != held)
+
+
+def main() -> None:
+    """Dispatch the round-2 runs."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("what", choices=["c8", "c8-500", "c3-500", "nested"])
+    parser.add_argument("model", nargs="?", choices=["c3", "c8"])
+    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+    ctx = load_context()
+    if args.what == "c8":
+        extra, columns = c8_extra(ctx)
+        for spec in FOLDS:
+            run_fold(C8_NAME, spec, ctx, extra=extra, extra_columns=columns, force=args.force, workers=args.workers)
+        record_candidate(
+            "C8",
+            "same-day-refresh",
+            "candidate",
+            "C3 plus six same-day features (hours 02-05 UTC of the issue date); 50 samples",
+        )
+    elif args.what == "c8-500":
+        extra, columns = c8_extra(ctx)
+        for spec in FOLDS:
+            run_fold(
+                f"{C8_NAME}_n500",
+                spec,
+                ctx,
+                extra=extra,
+                extra_columns=columns,
+                n_samples=500,
+                force=args.force,
+                workers=args.workers,
+            )
+        record_candidate("C8", "n500", "candidate", "C8 with 500 joint samples instead of 50 (a serving setting)")
+    elif args.what == "c3-500":
+        extra, columns = recent_features(ctx, _WINDOWS)
+        for spec in FOLDS:
+            run_fold(
+                f"{C3_NAME}_n500",
+                spec,
+                ctx,
+                extra=extra,
+                extra_columns=columns,
+                n_samples=500,
+                force=args.force,
+                workers=args.workers,
+            )
+        record_candidate(
+            "C3", "n500", "candidate", "C3 (k = 3, 7, 14) with 500 joint samples instead of 50 (a serving setting)"
+        )
+    else:
+        if args.model is None:
+            parser.error("nested needs a model: c3 or c8")
+        if args.model == "c8":
+            extra, columns = c8_extra(ctx)
+            name = C8_NAME
+        else:
+            extra, columns = recent_features(ctx, _WINDOWS)
+            name = C3_NAME
+        for spec in nested_specs():
+            run_fold(name, spec, ctx, extra=extra, extra_columns=columns, force=args.force, workers=args.workers)
+        record_candidate(
+            args.model.upper(),
+            "nested-single-summer",
+            "reference",
+            "fits on one training summer scoring the other: the out-of-fold scores of the C9 blends",
+            counted=False,
+        )
+
+
+if __name__ == "__main__":
+    main()

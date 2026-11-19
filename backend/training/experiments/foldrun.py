@@ -12,7 +12,7 @@ only for the recent-error features, dated before the issue date (``recent_error`
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Final
 
@@ -93,11 +93,16 @@ def run_fold(
     extra_rows: pl.DataFrame | None = None,
     train_exclude: tuple[str, ...] = (),
     test_only: tuple[str, ...] = (),
+    n_samples: int | None = None,
+    workers: int = 8,
 ) -> pl.DataFrame:
     """Train on ``spec.train``, score ``spec.held_out``; one row per held-out station-hour-lead (cached).
 
     Columns: ``station``, ``valid_time``, ``lead_days``, ``p_high``, ``n_finite``, ``crps_t``, ``crps_td``,
     ``crps_wind``.
+
+    ``n_samples`` replaces the number of joint samples drawn per row (a serving setting: the boosters, offsets and
+    copulas are the same fit, the draws are new); ``workers`` is the number of TWL-solver processes.
     """
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / f"{name}__{spec.held_out}__train{'-'.join(str(s) for s in spec.train)}.parquet"
@@ -124,11 +129,14 @@ def run_fold(
     frame = prepare_frame(test, variant.trained.stats, extra, extra_rows).filter(
         pl.col("lead_days").is_in(list(SCORED_LEADS)) & pl.col("hour_utc").is_in(list(WORKING_HOURS))
     )
+    if n_samples is not None:
+        drawn_cfg = variant.trained.cfg.model_copy(update={"n_joint_samples": n_samples})
+        variant = replace(variant, trained=replace(variant.trained, cfg=drawn_cfg))
     grids, samples = corrected_variant(variant, frame, samples=True)
     if samples is None:
         raise RuntimeError("no joint samples were drawn")
     log(f"{name}: held-out {spec.held_out}: fitted, solving TWL for {frame.height} rows")
-    effective = parallel_effective(frame, samples, ctx.frozen.ruleset, ctx.frozen.params)
+    effective = parallel_effective(frame, samples, ctx.frozen.ruleset, ctx.frozen.params, workers=workers)
     share, n_finite = exceed_share(effective, ctx.frozen.edges)
     out = pl.DataFrame(
         {
