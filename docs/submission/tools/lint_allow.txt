@@ -1,0 +1,28 @@
+# Numbers the lint accepts without a ledger entry: calendar and layout numbers, law and standard identifiers,
+# and constants of the design. Each line is a full-match regular expression. Add a line only for a number
+# that is not a result; results come from numbers.json.
+# single digits (counts of slides, languages, clicks, summers)
+\d
+# dates, days, hours and minutes of the calendar
+[12]\d|3[01]
+# years
+19\d\d|20[0-2]\d
+# times of day
+\d{2}:\d{2}
+# the three-minute cap, the two characters limits of the form
+2,000|1,500|1,024|3:00
+# the nominal 90% interval and the other nominal levels
+90|80|50|95|85
+# law and standard identifiers (ADOSH-SF CoP 11.0, 115 and 85 W/m2 zone edges, HTTP 403/422)
+11\.0|115|403|422
+# counts that are properties of the design, not results (the validator's rules, locales, ADR numbers)
+11
+# metres, degrees and thresholds named in the policy definitions (WBGT 32, 30 C)
+32|30|28|20|40|60|44|7
+# challenge numbers of the organisers' ten statements (Challenge 07 is ours)
+0[1-9]|10
+# licence versions (CC BY 4.0)
+4\.0
+# ADR numbers (the decision records are numbered 0001 upward) and the Python version
+00\d\d
+3\.13

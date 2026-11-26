@@ -1,0 +1,15 @@
+{
+ "scope": "direct and, for the backend, transitive production dependencies; the image-level scan supersedes this at freeze",
+ "backend": {
+  "direct": 26,
+  "closure": 89,
+  "mpl": 3,
+  "copyleft_or_unknown": [],
+  "permissive_only": true
+ },
+ "frontend": {
+  "direct": 15,
+  "copyleft_or_unknown": [],
+  "permissive_only": true
+ }
+}
